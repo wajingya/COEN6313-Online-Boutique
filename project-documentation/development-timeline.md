@@ -75,16 +75,15 @@ The development is organized into eight tasks, with each task divided into imple
 
 #### Implementation Steps
 
-- [ ] Step 2.1 — Create and configure the independent GCP project.
-- [ ] Step 2.2 — Configure Billing Budget and Alert Thresholds.
-- [ ] Step 2.3 — Enable the required GCP APIs.
-- [ ] Step 2.4 — Create the GKE Autopilot cluster.
-- [ ] Step 2.5 — Deploy the original Online Boutique using the official Kubernetes manifests.
-- [ ] Step 2.6 — Verify Kubernetes Pods and Services.
-- [ ] Step 2.7 — Access the Online Boutique frontend.
-- [ ] Step 2.8 — Test the original Checkout v1 workflow.
-- [ ] Step 2.9 — Record deployment and verification evidence.
-- [ ] Step 2.10 — Remove unused cloud resources after testing.
+- [x] Step 2.1 — Create and configure the independent GCP project.
+- [x] Step 2.2 — Configure Billing Budget and Alert Thresholds.
+- [x] Step 2.3 — Enable the required GCP APIs.
+- [x] Step 2.4 — Create the GKE Autopilot cluster.
+- [x] Step 2.5 — Deploy the original Online Boutique using the official Kubernetes manifests.
+- [x] Step 2.6 — Verify Kubernetes Pods and Services.
+- [x] Step 2.7 — Access the Online Boutique frontend.
+- [x] Step 2.8 — Test the original Checkout v1 workflow.
+- [x] Step 2.9 — Record deployment and verification evidence.
 
 #### Acceptance Criteria
 
