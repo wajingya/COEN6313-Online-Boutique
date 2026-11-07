@@ -22,8 +22,8 @@ The development is organized into eight tasks, with each task divided into imple
 
 | Period | Tasks | Primary Objective |
 |---|---|---|
-| **Current Week — Week 6 Catch-up** | **Task 1–4** | Complete planning, deploy Checkout v1, implement Checkout Agent v2 and integrate MongoDB |
-| **Week 7** | **Task 5 + Task 7 (Initial)** | Deploy Checkout v2 to GKE, configure basic CI and monitoring |
+| **Current Week — Week 6 Catch-up** | **Task 1–4** | Complete planning, deploy Checkout v1, implement Checkout Agent v2 and deploy Checkout v2 to GKE |
+| **Week 7** | **Task 5 + Task 7 (Initial)** | Integrate MongoDB, configure basic CI and monitoring |
 | **Week 8** | **Task 6 + Task 7 (Partial)** | Implement Canary Traffic Splitting, Promotion/Rollback and metric collection |
 | **Week 9** | **Task 7 (Completion)** | Complete canary experiments, evaluation, cost comparison and technical verification |
 | **Week 10** | Exam Preparation | Reserve time for examination preparation |
@@ -103,21 +103,21 @@ The development is organized into eight tasks, with each task divided into imple
 
 #### Implementation Steps
 
-- [ ] Step 3.1 — Create the Checkout Agent v2 implementation directory.
-- [ ] Step 3.2 — Configure the Python environment and dependencies.
-- [ ] Step 3.3 — Generate Python gRPC stubs from the existing Protobuf definitions.
-- [ ] Step 3.4 — Implement the Checkout Agent v2 gRPC server.
-- [ ] Step 3.5 — Integrate Gemini 2.5 Flash.
-- [ ] Step 3.6 — Reuse and verify the existing `get_cart()` tool.
-- [ ] Step 3.7 — Implement the remaining required backend gRPC tools.
-- [ ] Step 3.8 — Implement Function Declarations and the Tool Dispatcher.
-- [ ] Step 3.9 — Implement the Multi-step Agent Decision Loop.
-- [ ] Step 3.10 — Implement the complete Checkout business workflow.
-- [ ] Step 3.11 — Implement deterministic tool validation and execution constraints.
-- [ ] Step 3.12 — Implement basic error handling.
-- [ ] Step 3.13 — Validate `PlaceOrderResponse` compatibility.
-- [ ] Step 3.14 — Execute local integration tests.
-- [ ] Step 3.15 — Record test outputs and verification evidence.
+- [x] Step 3.1 — Create the Checkout Agent v2 implementation directory.
+- [x] Step 3.2 — Configure the Python environment and dependencies.
+- [x] Step 3.3 — Generate Python gRPC stubs from the existing Protobuf definitions.
+- [x] Step 3.4 — Implement the Checkout Agent v2 gRPC server.
+- [x] Step 3.5 — Integrate ~~Gemini 2.5 Flash~~(Use another Gemini Model).
+- [x] Step 3.6 — Reuse and verify the existing `get_cart()` tool.
+- [x] Step 3.7 — Implement the remaining required backend gRPC tools.
+- [x] Step 3.8 — Implement Function Declarations and the Tool Dispatcher.
+- [x] Step 3.9 — Implement the Multi-step Agent Decision Loop.
+- [x] Step 3.10 — Implement the complete Checkout business workflow.
+- [x] Step 3.11 — Implement deterministic tool validation and execution constraints.
+- [x] Step 3.12 — Implement basic error handling.
+- [x] Step 3.13 — Validate `PlaceOrderResponse` compatibility.
+- [x] Step 3.14 — Execute local integration tests.
+- [x] Step 3.15 — Record test outputs and verification evidence.
 
 #### Acceptance Criteria
 

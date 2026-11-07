@@ -15,13 +15,6 @@
 
 This project aims to deploy Google's Online Boutique microservice application on Google Cloud Platform (GCP) and develop an AI agent version of its Checkout Service.
 
-The original Checkout Service (v1) will be preserved as a traditional microservice. A new Checkout Agent (v2) will be implemented using Python, gRPC, and Gemini 2.5 Flash.
-
-The two versions will expose the same gRPC API and run simultaneously on Google Kubernetes Engine (GKE). Kubernetes-based canary routing will be used to gradually shift traffic from v1 to v2.
-
-The project will also integrate MongoDB for agent execution state management, implement monitoring and cost tracking, and compare the two versions using predefined evaluation criteria.
-
-The implementation will prioritize simple, maintainable technologies and reuse existing Online Boutique components wherever possible.
 
 ## 2. Project Objectives
 
@@ -41,20 +34,38 @@ Three supporting requirements will also be addressed:
 
 ## 3. Overall System Architecture
 
+Originl Design:
+
 ![Figure 1 — Overall System Architecture](figures/Figure%201%20%E2%80%94%20Overall%20System%20Architecture.png)
 
 
 **Figure 1. Overall System Architecture**
 
-The proposed system contains two versions of the Checkout Service deployed on GKE.
 
-The original Checkout Service v1 retains its existing business logic and communicates with backend microservices through gRPC.
+Mofification Design:
 
-Checkout Agent v2 uses Gemini 2.5 Flash to select Python tools that invoke the existing backend services. MongoDB stores the agent's execution state.
+```text
+            GitHub Repository
+          COEN6313 Online Boutique
+                    │
+          ┌─────────┴─────────┐
+          │                   │
+          ▼                   ▼
+    Environment A        Environment B
+    Google Cloud         Local Environment
+          │                   │
+          ▼                   ▼
+    GKE Autopilot       Docker / Kubernetes
+          │                   │
+          ▼                   ▼
+    Online Boutique     Online Boutique
+      v1 + v2             v1 + v2
+                              │
+                              ▼
+                          LocalStack
+                       AWS Emulated APIs
 
-Both versions are accessible through a common Kubernetes Service, which distributes requests using replica-based canary routing.
-
-Google Cloud Monitoring and Cloud Billing provide operational monitoring and cost information.
+```
 
 ### 3.1 Architecture Components
 
@@ -84,21 +95,6 @@ Google Cloud Monitoring and Cloud Billing provide operational monitoring and cos
 
 The original Google Online Boutique application will be deployed using its existing Kubernetes manifests.
 
-The project will reuse the official microservice implementations without rewriting their internal business logic.
-
-A dedicated GCP project will be used for independent development and deployment.
-
-GKE Autopilot will manage the Kubernetes cluster and its underlying infrastructure.
-
-**Implementation Steps**
-
-1. Configure the independent GCP project.
-2. Configure billing budgets and alerts before deployment.
-3. Create a GKE Autopilot cluster.
-4. Deploy the original Online Boutique application.
-5. Verify that the required Pods and Services are running.
-6. Access the frontend and verify the baseline shopping workflow.
-
 **Acceptance Criteria**
 
 - The GKE cluster is operational.
@@ -117,41 +113,12 @@ GKE Autopilot will manage the Kubernetes cluster and its underlying infrastructu
 - Python Function Calling
 - Python Agent Tools
 
-**Implementation Method**
-
-The original Checkout Service v1 will remain unchanged.
-
-Checkout Agent v2 will be developed as a Python gRPC server implementing the same Checkout Service interface defined in the existing Protocol Buffers.
-
-Gemini 2.5 Flash will be integrated through the Google Gen AI SDK.
-
-The agent will use function calling to select Python tools, which communicate with existing backend microservices through gRPC.
-
-No additional agent framework, such as LangChain, will be introduced.
-
 **Agent Decision-Making Strategy**
-
-The original checkout business dependencies will be preserved.
 
 Gemini will select the next permitted action based on the current request, execution context, and previous tool results.
 
 Python validation logic will enforce required execution constraints and prevent invalid tool arguments or unsafe operations.
 
-Payment, shipping, and cart modification operations will remain subject to deterministic validation.
-
-The initial implementation will prioritize successful checkout execution. Error handling will be added within the time available, without introducing unsafe automatic payment retries.
-
-**Implementation Steps**
-
-1. Create the Python Checkout Agent v2 service.
-2. Generate Python gRPC stubs from the existing Protobuf definitions.
-3. Integrate Gemini 2.5 Flash.
-4. Define Python tools for backend gRPC operations.
-5. Implement the tool dispatcher.
-6. Implement the multi-step agent decision loop.
-7. Integrate MongoDB execution state management.
-8. Implement result validation and error handling.
-9. Verify compatibility with the existing Checkout Service API.
 
 **Acceptance Criteria**
 
@@ -229,7 +196,6 @@ The original Cart Service and Redis database will remain unchanged.
 
 Checkout Agent v2 will use MongoDB to store and retrieve execution state during the checkout process.
 
-The database will support the agent's multi-step execution rather than replace the original Cart Service database.
 
 A single MongoDB collection, `agent_states`, will be used.
 
@@ -269,6 +235,31 @@ Only necessary execution metadata will be stored. Sensitive payment information 
 - The original Cart Service continues using Redis.
 
 ### 4.5 Module 5 — Monitoring and Evaluation
+
+**Testing Architecture**
+```text
+             Python Test Runner
+                     |
+             Send PlaceOrderRequest
+                     |
+             +-------+-------+
+             |               |
+             v               v
+       Checkout v1      Checkout v2
+             |               |
+             v               v
+       gRPC Response     gRPC Response
+             |               |
+             +-------+-------+
+                     |
+                     v
+              Record Results
+                     |
+          +----------+----------+
+          |          |          |
+          v          v          v
+     Availability  Latency  Correctness
+```
 
 **Selected Technologies**
 
