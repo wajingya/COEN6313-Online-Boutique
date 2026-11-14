@@ -15,34 +15,38 @@
 
 This project aims to deploy Google's Online Boutique microservice application on Google Cloud Platform (GCP) and develop an AI agent version of its Checkout Service.
 
+---
 
 ## 2. Project Objectives
 
-The project has five primary technical objectives:
+This project has seven objectives, each corresponding to a task in the Technical Implementation Plan.
 
-1. Deploy the original Google Online Boutique application on GCP.
-2. Develop an AI agent version of the Checkout Service while preserving the existing gRPC API.
-3. Implement configurable canary traffic splitting between Checkout v1 and Checkout v2.
-4. Integrate a NoSQL database for Checkout Agent v2 execution state management.
-5. Monitor and evaluate both versions using availability, latency, correctness and data consistency, and cost.
+1. **Cloud Deployment:** Deploy and verify the original Google Online Boutique application on GCP.
 
-Three supporting requirements will also be addressed:
+2. **Checkout Agentification:** Develop an AI agent version of the Checkout Service using Gemini and Python tools while preserving the original gRPC API.
 
-6. Document the existing data model and the additional agent state data.
-7. Implement cloud cost management and secure credential handling.
-8. Implement Docker containerization and basic CI using GitHub Actions.
+3. **MongoDB Integration and Validation:** Integrate MongoDB to persist execution status, invariant validation results, and DU-pair coverage results, while documenting the relevant data models.
+
+4. **Docker and GKE Deployment:** Containerize and deploy Checkout Agent v2 alongside Checkout v1 on GKE.
+
+5. **Canary Traffic Splitting:** Implement gradual traffic promotion and rollback between Checkout v1 and v2.
+
+6. **Monitoring, Evaluation, Cost and Security:** Compare both versions using availability, p95 latency, correctness and data consistency, and cost, while managing cloud budgets and credentials.
+
+7. **Continuous Integration:** Implement basic automated Python testing using GitHub Actions.
+
+---
 
 ## 3. Overall System Architecture
 
-Originl Design:
+Current System Architecture:
 
 ![Figure 1 — Overall System Architecture](figures/Figure%201%20%E2%80%94%20Overall%20System%20Architecture.png)
 
 
 **Figure 1. Overall System Architecture**
 
-
-Mofification Design:
+Proposed Multi-Environment Deployment Architecture:
 
 ```text
             GitHub Repository
@@ -81,9 +85,11 @@ Mofification Design:
 | Google Cloud Monitoring | Collects operational metrics |
 | Cloud Billing | Tracks cloud infrastructure costs |
 
+---
+
 ## 4. Technical Implementation Plan
 
-### 4.1 Module 1 — Cloud Deployment
+### 4.1 Task 1 — Cloud Deployment
 
 **Selected Technologies**
 
@@ -91,24 +97,25 @@ Mofification Design:
 - Google Kubernetes Engine (GKE Autopilot)
 - Kubernetes YAML Manifests
 
-**Implementation Method**
+**Implementation:** Deploy the original Google Online Boutique application on GKE and verify the baseline checkout workflow.
 
-The original Google Online Boutique application will be deployed using its existing Kubernetes manifests.
+**Subtasks:**
 
-**Acceptance Criteria**
+- [x] Create and configure the GCP project.
+- [x] Configure the Cloud Billing Budget and Alerts.
+- [x] Create the GKE Autopilot cluster.
+- [x] Deploy the original Online Boutique microservices.
+- [x] Verify Kubernetes Pods and Services.
+- [x] Access the frontend through its external IP.
+- [x] Complete a test order using Checkout Service v1.
 
-- The GKE cluster is operational.
-- Required Pods reach the Ready state.
-- The frontend is accessible.
-- The original Online Boutique shopping workflow operates successfully.
-
-### 4.2 Module 2 — Checkout Service Agentification
+### 4.2 Task 2 — Checkout Service Agentification
 
 **Selected Technologies**
 
 - Python
 - gRPC and Protocol Buffers
-- Gemini 2.5 Flash
+- Gemini 3.8 Flash
 - Google Gen AI SDK
 - Python Function Calling
 - Python Agent Tools
@@ -119,122 +126,92 @@ Gemini will select the next permitted action based on the current request, execu
 
 Python validation logic will enforce required execution constraints and prevent invalid tool arguments or unsafe operations.
 
+**Subtasks:**
 
-**Acceptance Criteria**
-
-- Checkout Agent v2 exposes the same gRPC API as v1.
-- Gemini selects and invokes backend tools.
-- The agent completes a valid checkout workflow.
-- Tool arguments and execution constraints are validated.
-- The final response conforms to the existing `PlaceOrderResponse` contract.
-
-### 4.3 Module 3 — Canary Traffic Splitting
-
-**Selected Technologies**
-
-- Kubernetes Deployments
-- Kubernetes Service
-- Replica-Based Traffic Splitting
-- Kubernetes YAML Configuration
-
-**Implementation Method**
-
-Checkout v1 and Checkout v2 will run as separate Kubernetes Deployments.
-
-A common Kubernetes Service will route requests to Pods belonging to both versions.
-
-The number of replicas for each version will be adjusted to approximate the desired traffic distribution.
-
-The project will use multiple canary stages before full promotion.
-
-**Proposed Canary Stages**
-
-| Stage | v1 Target Ratio | v2 Target Ratio |
-|---|---:|---:|
-| Baseline | 100% | 0% |
-| Canary Stage 1 | 90% | 10% |
-| Canary Stage 2 | 75% | 25% |
-| Canary Stage 3 | 50% | 50% |
-| Full Promotion | 0% | 100% |
-| Rollback | 100% | 0% |
-
-These percentages represent target replica ratios rather than guaranteed request distribution.
-
-Actual request counts will be measured during testing.
-
-The replica counts used in each stage will be selected according to the available deployment budget.
-
-**Promotion and Rollback**
-
-At each canary stage, v1 and v2 will be evaluated under comparable workloads.
-
-If the predefined monitoring criteria are satisfied, traffic may be increased toward v2.
-
-If a criterion is violated, traffic will be routed back to v1.
-
-**Acceptance Criteria**
-
-- Both versions run simultaneously.
-- Requests can reach both versions through the same Service.
-- At least three canary stages are demonstrated before full promotion.
-- At least one promotion and one rollback are demonstrated.
-- Actual traffic distribution is recorded.
-
-### 4.4 Module 4 — NoSQL Integration
-
-**Selected Technology**
-
-- MongoDB
-
-**Selected Method**
-
-MongoDB for Checkout Agent Execution State Management.
-
-**Implementation Method**
-
-The original Cart Service and Redis database will remain unchanged.
-
-Checkout Agent v2 will use MongoDB to store and retrieve execution state during the checkout process.
+- [x] Create the Python Checkout Agent v2 service.
+- [x] Generate Python gRPC code from the existing Protobuf definitions.
+- [x] Implement the gRPC server using the original Checkout Service API.
+- [x] Integrate Gemini Function Calling.
+- [x] Implement backend tools for Cart, Product Catalog, Currency, and Shipping.
+- [x] Implement the Tool Dispatcher and Multi-step Decision Loop.
+- [x] Implement order total calculation and validation.
+- [x] Integrate Payment and Shipping operations.
+- [x] Implement basic error handling and payment safeguards.
+- [x] Run local Unit Tests and gRPC Integration Tests.
+- [ ] Integrate Cart Clearing and Email Confirmation into the completed checkout workflow.
+- [ ] Reverify the complete checkout workflow after the remaining changes.
 
 
-A single MongoDB collection, `agent_states`, will be used.
+### 4.3 Task 3 — MongoDB Integration and Validation Records
 
-**Proposed Agent State Schema**
+**Selected Technologies:** MongoDB, PyMongo, Python.
 
-```json
-{
-  "execution_id": "generated-execution-id",
-  "status": "in_progress",
-  "completed_actions": ["get_cart"],
-  "last_action": "get_cart",
-  "intermediate_results": {}
-}
-```
+**Implementation:** Replace the existing manually defined checkpoint results with workflow invariant validation and DU-pair coverage tracking. Use MongoDB to persist execution status and validation results without storing complete raw execution logs.
 
-The execution identifier will be generated internally without modifying `PlaceOrderRequest`.
+**Subtasks:**
 
-The stored state will be used by the Python agent runtime to track completed actions and determine which operations are permitted next.
+- [ ] Define a minimal set of Workflow Invariants for checkout correctness and operation ordering.
+- [ ] Define selected Definition–Use (DU) Pairs for critical checkout data flows.
+- [ ] Implement Invariant Checking and record Passed/Violated results.
+- [ ] Implement DU-pair Coverage Tracking and record Covered/Not Covered results.
+- [ ] Replace the existing checkpoint-based status tracking with the new validation results.
+- [ ] Define the MongoDB `agent_states` collection schema.
+- [ ] Configure MongoDB and implement Python database connectivity.
+- [ ] Generate an internal Execution ID for each checkout request.
+- [ ] Store Execution Status, Invariant Results, and DU Coverage Results.
+- [ ] Verify MongoDB record creation, retrieval, and updates.
+- [ ] Document the existing checkout-related Protobuf data structures and the new MongoDB schema.
+- [ ] Integrate MongoDB connectivity into the GKE deployment.
 
-Only necessary execution metadata will be stored. Sensitive payment information will not be persisted.
+**Note:** DU-pair coverage measures whether selected data flows are exercised; invariant checking evaluates specified correctness constraints. Sensitive payment information will not be persisted.
 
-**Implementation Steps**
 
-1. Deploy MongoDB.
-2. Create the `agent_states` collection.
-3. Implement Python MongoDB connectivity.
-4. Save the initial execution state.
-5. Read and update execution state during tool execution.
-6. Record the final execution status.
-7. Verify state persistence and retrieval.
+### 4.4 Task 4 — Docker, Artifact Registry and GKE Deployment
 
-**Acceptance Criteria**
+**Selected Technologies:** Docker, Google Artifact Registry, GKE Autopilot, Kubernetes.
 
-- Checkout Agent v2 successfully connects to MongoDB.
-- Execution state can be created, retrieved, and updated.
-- The agent runtime uses stored state during execution.
-- The original Cart Service continues using Redis.
+**Implementation:** Containerize Checkout Agent v2 and deploy it alongside the original Checkout Service on GKE.
 
-### 4.5 Module 5 — Monitoring and Evaluation
+**Subtasks:**
+
+- [x] Create the Checkout Agent v2 Dockerfile.
+- [x] Build the Docker image for the GKE target architecture.
+- [x] Configure Google Artifact Registry.
+- [x] Push the Checkout Agent v2 image to Artifact Registry.
+- [x] Configure secure Gemini access using GKE Workload Identity.
+- [x] Create the Checkout Agent v2 Kubernetes Deployment and Service.
+- [x] Deploy Checkout Agent v2 to GKE.
+- [x] Verify that Checkout v1 and v2 can run simultaneously.
+- [x] Verify connectivity to the deployed v2 gRPC Service.
+- [ ] Rebuild and redeploy Checkout Agent v2 after MongoDB integration.
+- [ ] Verify the complete checkout workflow on GKE.
+
+### 4.5 Task 5 — Canary Traffic Splitting
+
+**Selected Technologies:** Kubernetes Deployments, Services, Replica-based Routing.
+
+**Implementation:** Use a shared Kubernetes Service to distribute checkout requests between v1 and v2. Adjust replica ratios to approximate the required canary stages, and record actual traffic distribution.
+
+**Subtasks:**
+
+- [x] Verify manual routing between Checkout v1 and Checkout v2 using the Kubernetes Service Selector.
+- [ ] Configure shared Service routing to both versions.
+- [ ] Configure compatible Pod Labels and Service Selectors.
+- [ ] Implement replica-based traffic distribution.
+- [ ] Configure Canary Stage 1 — 10% v2.
+- [ ] Configure Canary Stage 2 — 25% v2.
+- [ ] Configure Canary Stage 3 — 50% v2.
+- [ ] Configure Full Promotion — 100% v2.
+- [ ] Implement Rollback — 100% v1.
+- [ ] Apply comparable workloads at each canary stage.
+- [ ] Measure and record actual v1/v2 request distribution.
+- [ ] Demonstrate at least one Promotion and one Rollback.
+
+### 4.6 Task 6 — Monitoring, Evaluation, Cost and Security
+
+**Selected Technologies:** Google Cloud Monitoring, Cloud Billing, Python, Gemini Usage Metrics.
+
+**Implementation:** Collect operational and application-level metrics to compare Checkout v1 and v2 under comparable workloads. Use predefined thresholds to evaluate canary promotion and rollback decisions.
 
 **Testing Architecture**
 ```text
@@ -255,273 +232,43 @@ Only necessary execution metadata will be stored. Sensitive payment information 
                      v
               Record Results
                      |
-          +----------+----------+
-          |          |          |
-          v          v          v
-     Availability  Latency  Correctness
+          +----------+----------+----------+
+          |          |          |          |
+          v          v          v          v
+     Availability  Latency  Correctness  Cost
 ```
 
-**Selected Technologies**
+**Subtasks:**
 
-- Google Cloud Monitoring
-- Google Cloud Monitoring Dashboard
-- Python Validation Scripts
-- Google Cloud Billing Reports
-- Gemini API Usage Tracking
+- [x] Configure the initial GCP Billing Budget and Alert Thresholds.
+- [ ] Configure a Google Cloud Monitoring Dashboard.
+- [ ] Collect request counts, gRPC errors, and timeouts.
+- [ ] Measure p95 Response Latency for v1 and v2.
+- [ ] Implement response correctness and data consistency validation.
+- [ ] Track Gemini API Calls and Token Usage.
+- [ ] Record relevant GCP infrastructure costs.
+- [ ] Estimate Cost per Request and Total Cost for both versions.
+- [ ] Define Canary Criteria for Availability, Latency, Correctness, and Cost.
+- [ ] Run the required Canary Experiments.
+- [ ] Compare v1/v2 results and document Promotion/Rollback decisions.
+- [ ] Record monitoring results and dashboard screenshots.
+- [ ] Verify that sensitive credentials are not exposed in source code or GitHub.
 
-**Implementation Method**
+### 4.7 Task 7 — Extra Feature: GitHub Actions CI
 
-The project will use GCP's native monitoring services wherever possible.
+**Selected Technologies:** GitHub Actions, Python, GitHub.
 
-Python scripts will be used for application-level correctness verification and supplementary measurements.
+**Implementation:** Implement a basic Continuous Integration workflow that automatically executes selected Python tests when code is pushed to GitHub. Docker containerization and manual GKE deployment are covered by Task 4.
 
-Four mandatory evaluation criteria will be defined before canary testing.
+**Subtasks:**
 
-| Metric | Measurement Method | Evaluation |
-|---|---|---|
-| Availability | Failed gRPC requests and timeouts divided by total requests | Compare v2 error rate against v1 |
-| Latency | 95th percentile (p95) response time | Compare v2 latency against v1 |
-| Correctness & Data Consistency | Python validation of responses and relevant stored data | Check business rules and API compatibility |
-| Cost | Cloud Billing data and Gemini usage records | Compare cost per request and total cost |
+- [ ] Create `.github/workflows/checkoutagent-ci.yml`.
+- [ ] Configure GitHub Actions to trigger on GitHub Push and Pull Request.
+- [ ] Configure the Python environment and install test dependencies.
+- [ ] Execute selected automated Unit Tests without requiring live GCP services.
+- [ ] Verify successful and failed CI runs.
+- [ ] Record GitHub Actions execution evidence.
 
-**Canary Criteria**
-
-A separate criteria table will be prepared before experimentation.
-
-It will include:
-
-- Metric
-- Measurement method
-- Threshold
-- Action when the threshold is violated
-
-The numerical thresholds will be finalized before the first canary experiment and documented with their rationale.
-
-**Acceptance Criteria**
-
-- Operational metrics are collected for both versions.
-- A monitoring dashboard is available.
-- Correctness tests detect invalid responses or data.
-- Cost information is recorded for both versions.
-- Promotion and rollback decisions are supported by predefined criteria.
-
-### 4.6 Module 6 — Data Model Documentation
-
-**Selected Method**
-
-Documentation of existing Protobuf data structures and the additional MongoDB agent state schema.
-
-**Implementation Method**
-
-The project will reuse the existing Online Boutique data model.
-
-The documentation will focus on the structures relevant to the Checkout Service, including checkout requests and responses, cart data, product information, and backend service results.
-
-The additional MongoDB schema will document the execution state introduced by Checkout Agent v2.
-
-No additional dataset will be introduced.
-
-**Acceptance Criteria**
-
-- Existing Checkout-related data structures are documented.
-- The new MongoDB agent state schema is documented.
-- The relationship between Checkout Agent v2, backend services, Redis, and MongoDB is explained.
-
-### 4.7 Module 7 — Cost Management and Security
-
-**Selected Technologies**
-
-- Google Cloud Billing Budgets
-- Budget Alerts
-- Kubernetes and GCP Resource Labels
-- Google Cloud Secret Manager
-- Cloud Billing Reports
-- Gemini API Usage Tracking
-
-**Implementation Method**
-
-A cloud budget and alert thresholds will be configured before the first deployment.
-
-Resources will be labeled where supported to help identify the project and distinguish Checkout v1 from Checkout v2.
-
-Cloud Billing Reports will be used to track infrastructure costs.
-
-Gemini token usage or API call information will be recorded to estimate model-related costs.
-
-Credentials will be stored using secure secret-management mechanisms rather than embedded in source code.
-
-Kubernetes labels alone will not be assumed to provide accurate billing attribution; version-level cost estimates will be supported by workload measurements where necessary.
-
-**Cost Control Strategy**
-
-- Create GKE resources only when required.
-- Remove unused clusters and cloud resources.
-- Limit the number of Gemini requests during testing.
-- Monitor remaining trial credits and cloud expenses.
-- Avoid unnecessary infrastructure components.
-
-**Acceptance Criteria**
-
-- Budget alerts are configured before deployment.
-- Credentials are not committed to GitHub.
-- Cloud resources are appropriately identified.
-- Infrastructure and model usage costs are recorded.
-- Cost per request and total cost are reported for v1 and v2.
-
-### 4.8 Module 8 — Extra Feature: Docker and CI
-
-**Selected Technologies**
-
-- Docker
-- Google Artifact Registry
-- GitHub Actions
-- Manual Kubernetes Deployment
-
-**Implementation Method**
-
-Checkout Agent v2 will be packaged as a Docker container.
-
-The resulting image will be stored in Google Artifact Registry and deployed manually to GKE.
-
-GitHub Actions will provide a basic Continuous Integration workflow that runs automated tests when code is pushed.
-
-A complete automated Continuous Deployment pipeline is not included in the initial scope.
-
-**Implementation Steps**
-
-1. Create the Checkout Agent v2 Dockerfile.
-2. Build and test the Docker image.
-3. Push the image to Artifact Registry.
-4. Deploy the image to GKE.
-5. Configure a GitHub Actions workflow for Python tests.
-6. Verify CI execution and deployment.
-
-**Acceptance Criteria**
-
-- The Checkout Agent v2 Docker image builds successfully.
-- The image can be deployed to GKE.
-- GitHub Actions executes the configured tests.
-- The CI result is visible in the GitHub repository.
+**Scope:** Automated Continuous Deployment is not included. Docker images will continue to be deployed manually to GKE.
 
 ---
-
-## 5. Checkout Agent v2 Internal Workflow
-
-![Figure 2 — Checkout Agent v2 Internal Workflow](figures/Figure%202%20%E2%80%94%20Checkout%20Agent%20v2%20Internal%20Workflow.png)
-
-**Figure 2. Checkout Agent v2 Internal Workflow**
-
-The Checkout Agent v2 processes a checkout request through a model-driven tool execution loop.
-
-### 5.1 Request Processing
-
-The client sends a `PlaceOrderRequest` through the existing gRPC interface.
-
-The Python gRPC server extracts the request context and initializes the agent execution state.
-
-### 5.2 Agent State Management
-
-The agent creates an internal execution identifier and stores the initial execution state in MongoDB.
-
-During execution, Python reads and updates the stored state to track completed actions and intermediate results.
-
-### 5.3 Model-Driven Decision Making
-
-Gemini 2.5 Flash receives the request context, available tool descriptions, and relevant execution information.
-
-The model selects the next tool or proposes completion.
-
-The Python runtime checks whether the selected operation is valid and permitted.
-
-### 5.4 Tool Execution
-
-Python tools invoke the existing Online Boutique backend services through gRPC.
-
-The implementation will reuse the existing service interfaces.
-
-The tool result is returned to the agent runtime and supplied to Gemini for the next decision.
-
-### 5.5 Execution Loop
-
-The agent continues selecting and executing permitted tools until the checkout process is completed or an error prevents safe continuation.
-
-MongoDB execution state is updated during this process.
-
-### 5.6 Final Validation and Response
-
-The final order result is validated against the existing business rules and gRPC response contract.
-
-The server returns a `PlaceOrderResponse` to the client.
-
-The external API remains compatible with Checkout Service v1.
-
-## 6. Verification and Acceptance Strategy
-
-The project will use several levels of verification.
-
-| Verification Level | Objective |
-|---|---|
-| Baseline Verification | Confirm the original Online Boutique operates correctly |
-| Unit Testing | Validate Python tools, state handling, and business constraints |
-| gRPC Integration Testing | Verify communication with existing backend services |
-| API Compatibility Testing | Confirm v1 and v2 expose the same interface |
-| NoSQL Testing | Verify MongoDB state creation, retrieval, and updates |
-| Deployment Testing | Verify Checkout v1 and v2 on GKE |
-| Canary Testing | Verify routing, promotion, and rollback |
-| Monitoring Evaluation | Compare the four required metrics |
-
-The project will distinguish between functionality that is designed, implemented, tested, and deployed.
-
-A feature will only be reported as completed after its acceptance criteria have been verified.
-
-## 7. Technical Constraints and Risks
-
-### 7.1 Cloud Cost
-
-GKE and other cloud services may consume trial credits while running.
-
-**Mitigation:** Configure budgets before deployment, limit cloud resource runtime, and remove unused resources.
-
-### 7.2 LLM Reliability
-
-Gemini may select incorrect tools or generate invalid arguments.
-
-**Mitigation:** Validate tool arguments and enforce deterministic execution constraints in Python.
-
-### 7.3 Payment and Side Effects
-
-Repeated payment or shipping operations may cause inconsistent business outcomes.
-
-**Mitigation:** Enforce required operation ordering and avoid unsafe automatic retries. Ambiguous payment outcomes will not be treated as successful without verification.
-
-### 7.4 Canary Routing Accuracy
-
-Replica-based routing does not guarantee exact traffic percentages.
-
-**Mitigation:** Record actual request distribution and evaluate observed results rather than assuming the target replica ratio was achieved.
-
-### 7.5 Monitoring Cost and Coverage
-
-Some application-level metrics may not be available automatically through Cloud Monitoring.
-
-**Mitigation:** Use existing cloud metrics where possible and add limited application instrumentation or Python-based measurement when necessary.
-
-### 7.6 Development Schedule
-
-The project must be completed within a limited development period.
-
-**Mitigation:** Prioritize mandatory requirements, reuse existing Online Boutique components, avoid unnecessary frameworks, and validate each module incrementally.
-
-## 8. Expected Deliverables
-
-The final project will provide:
-
-1. An independent GitHub repository containing the project source code.
-2. The original Checkout Service v1 and the new Checkout Agent v2.
-3. Docker and Kubernetes deployment configurations.
-4. MongoDB agent execution state integration.
-5. Canary routing configurations and experiment results.
-6. A monitoring dashboard and evaluation results.
-7. Cloud cost monitoring and comparison.
-8. A final presentation and live demonstration, including canary promotion and rollback.
-9. A final IEEE-format project report and complete source code package.
