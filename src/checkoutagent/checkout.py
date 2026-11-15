@@ -239,9 +239,18 @@ def execute_checkout(request):
 
         # DU-07: shipping_result is used to retrieve the tracking ID.
         record_du(state, "DU-07")
-        order = build_order_result(
-            state,
-            tracking_id,
+
+        # Build and validate the final order result.
+        # This also evaluates INV-08 (Non-empty Tracking ID).
+        order = build_order_result(state, tracking_id)
+
+        # Build the expected order snapshot using validated checkout data.
+        expected_order = build_expected_order_snapshot(state, currency)
+
+        # Persist the non-sensitive expected order snapshot for C4 validation.
+        update_execution(
+            execution_id,
+            expected_order=expected_order,
         )
 
         state["checkpoints"]["ORDER_RESULT_VALID"] = True
@@ -339,6 +348,37 @@ def execute_checkout(request):
 
 
     return demo_pb2.PlaceOrderResponse(order=order)
+
+
+def build_expected_order_snapshot(state, currency):
+    """Build a non-sensitive expected order snapshot for C4 validation."""
+
+    # Retrieve the validated items from the checkout execution state.
+    items = state["items"]
+
+    # Store only the product ID, quantity, and expected item cost.
+    expected_items = []
+
+    for item in items:
+        expected_item = {
+            "product_id": item["product_id"],
+            "quantity": item["quantity"],
+            "cost": dict(item["cost"]),
+        }
+
+        expected_items.append(expected_item)
+
+    # Retrieve the validated shipping cost.
+    shipping_cost = dict(state["shipping_cost"])
+
+    # Construct the expected order data without personal or payment details.
+    expected_order = {
+        "currency": currency,
+        "items": expected_items,
+        "shipping_cost": shipping_cost,
+    }
+
+    return expected_order
 
 
 def build_order_result(state, tracking_id):
