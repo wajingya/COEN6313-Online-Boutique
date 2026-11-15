@@ -4,6 +4,7 @@ from tools import charge_payment, ship_order, empty_cart, send_confirmation
 
 from database import create_execution, update_execution, get_execution
 from evaluation.checkout_evaluator import evaluate_execution
+from monitoring.metrics_exporter import export_evaluation_metrics
 
 import uuid
 from genproto import demo_pb2
@@ -441,8 +442,10 @@ def run_checkout_evaluation(execution_id, request, response):
             request=request,
         )
 
-        # Temporarily log the result for later metrics integration.
+        # Log the evaluation result for debugging.
         print(f"Checkout evaluation: {evaluation}")
+        # Export evaluation results to Google Cloud Monitoring.
+        export_evaluation_metrics(evaluation)
 
     except Exception as evaluation_error:
         # Evaluation failures must not affect the checkout workflow.
