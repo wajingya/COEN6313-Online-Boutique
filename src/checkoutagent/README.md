@@ -59,31 +59,64 @@ The implementation follows the six-stage workflow illustrated in **Figure 2 — 
 
 ```text
 src/
-└── checkoutservice-v2/
-    ├── server.py       # gRPC Entry Point
-    ├── agent.py        # LLM Decision Loop
-    ├── tools.py        # Backend gRPC Tools
-    ├── state.py        # Execution State Management
-    ├── database.py     # MongoDB Operations
-    ├── config.py       # Configuration
-    ├── genproto/       # Generated gRPC Code
-    └── tests/          # Unit / Integration Tests
+└── checkoutagent/
+    ├── server.py          # gRPC Server Entry Point
+    ├── checkout.py        # Checkout Workflow and Validation
+    ├── agent.py           # Gemini Decision Loop
+    ├── tools.py           # Backend gRPC Tools
+    ├── state.py           # Execution State, Invariants, and DU Coverage
+    ├── database.py        # MongoDB Persistence
+    ├── genproto/          # Generated Protobuf and gRPC Code
+    ├── tests/             # Unit, Mock, and Integration Tests
+    ├── figures/           # Workflow Diagrams
+    ├── Dockerfile         # Docker Image Configuration
+    ├── requirements.txt   # Python Dependencies
+    ├── .dockerignore      # Docker Build Exclusions
+    ├── .env               # Local Environment Configuration (Git-Ignored)
+    └── README.md          # Project Documentation
 ```
 
 ## 4. Component Responsibilities
 
-| File | Responsibility |
+| File / Directory | Responsibility |
 |---|---|
-| `server.py` | Receives `PlaceOrderRequest` and returns `PlaceOrderResponse` through gRPC. |
-| `agent.py` | Manages Gemini Function Calling, tool dispatching, and the decision loop. |
-| `tools.py` | Implements Python tools that invoke existing backend gRPC services. |
-| `state.py` | Defines and manages the agent execution state and status transitions. |
-| `database.py` | Handles MongoDB connections and execution state persistence. |
-| `config.py` | Manages environment variables and service configuration. |
-| `genproto/` | Contains Python gRPC code generated from the original Protobuf definitions. |
-| `tests/` | Contains unit and integration tests for Checkout Agent v2. |
+| `server.py` | Exposes the original Checkout gRPC API and handles incoming requests. |
+| `checkout.py` | Orchestrates the Checkout workflow, validates business invariants, and records execution progress. |
+| `agent.py` | Manages Gemini-based decision-making, Function Calling, and tool dispatching. |
+| `tools.py` | Implements Python tools for interacting with backend microservices through gRPC. |
+| `state.py` | Manages in-memory execution state, checkpoint flags, invariant results, and DU-pair coverage. |
+| `database.py` | Handles MongoDB connections and persistence of execution status, checkpoints, invariants, and DU coverage. |
+| `genproto/` | Contains generated Python Protobuf messages and gRPC service interfaces. |
+| `tests/` | Contains unit, mock-based, and integration tests (see Section 11). |
+| `figures/` | Stores workflow diagrams used in the documentation. |
+| `Dockerfile` | Defines the container image for Checkout Agent v2. |
+| `requirements.txt` | Specifies Python package dependencies. |
+| `.dockerignore` | Excludes unnecessary files from the Docker build context. |
+| `.env` | Stores local environment variables, including the MongoDB connection URI. |
+| `README.md` | Documents the architecture, implementation, deployment, and testing procedures. |
 
-## 5. Execution State Workflow
+**Configuration:** Local development loads `.env` without overriding existing environment variables. GitHub Actions and GKE can provide `MONGODB_URI` through their respective secret-management mechanisms.
+
+
+-------
+## 5. Agent Tool Design
+
+| Agent Tool | Backend gRPC Method | Related Checkpoint |
+|---|---|---|
+| `get_cart()` | `CartService.GetCart` | `CART_RETRIEVED` |
+| `get_product()` | `ProductCatalogService.GetProduct` | `PRODUCTS_RETRIEVED` |
+| `convert_currency()` | `CurrencyService.Convert` | `PRODUCT_PRICES_CONVERTED`, `SHIPPING_COST_CONVERTED` |
+| `get_shipping_quote()` | `ShippingService.GetQuote` | `SHIPPING_QUOTED` |
+| `charge_payment()` | `PaymentService.Charge` | `PAYMENT_CONFIRMED` |
+| `ship_order()` | `ShippingService.ShipOrder` | `SHIPMENT_CONFIRMED` |
+| `empty_cart()` | `CartService.EmptyCart` | `CART_CLEARED` |
+| `send_confirmation()` | `EmailService.SendOrderConfirmation` | `EMAIL_SENT` |
+
+**Internal Python Functions:** `calculate_total()`, `validate_order_result()`, `update_checkpoint()`.
+
+-------
+
+## 6. Execution State Workflow
 
 ```text
 
@@ -145,7 +178,16 @@ Python → Build OrderResult
 Return PlaceOrderResponse (gRPC)
 ```
 
-## 6. Checkpoints Chain
+-------
+
+
+## 7. Execution Reliability, Invariant Validation, and Data-Flow Coverage
+
+### WP1 — Execution State Persistence and Checkpoint Monitoring
+
+WP1 implements checkpoint-based execution monitoring and MongoDB persistence to track Checkout Agent v2 throughout the order-processing workflow.
+
+#### 7.1 Checkpoint-Based Execution Flow
 
 ```text
 PlaceOrderRequest
@@ -175,12 +217,10 @@ Python Final Validation
        │
        └── Required check failed
                   ▼
-            MongoDB: FAILED
+             MongoDB: FAILED
 ```
 
-## 7. Checkpoint Design
-
-### 7.1 Required Checkpoints
+#### 7.2 Checkpoint Classification
 
 | Checkpoint | Corresponding Operation | Required |
 |---|---|---|
@@ -198,52 +238,292 @@ Python Final Validation
 
 **Completion Rule:** All nine required checkpoints must pass to mark the execution as `COMPLETED`. Non-blocking checkpoints do not affect the final execution status.
 
-## 8. Agent Tool Design
+#### 7.3 Execution Status Criteria
 
-| Agent Tool | Backend gRPC Method | Related Checkpoint |
+| Status | Criteria | MongoDB Operation |
 |---|---|---|
-| `get_cart()` | `CartService.GetCart` | `CART_RETRIEVED` |
-| `get_product()` | `ProductCatalogService.GetProduct` | `PRODUCTS_RETRIEVED` |
-| `convert_currency()` | `CurrencyService.Convert` | `PRODUCT_PRICES_CONVERTED`, `SHIPPING_COST_CONVERTED` |
-| `get_shipping_quote()` | `ShippingService.GetQuote` | `SHIPPING_QUOTED` |
-| `charge_payment()` | `PaymentService.Charge` | `PAYMENT_CONFIRMED` |
-| `ship_order()` | `ShippingService.ShipOrder` | `SHIPMENT_CONFIRMED` |
-| `empty_cart()` | `CartService.EmptyCart` | `CART_CLEARED` |
-| `send_confirmation()` | `EmailService.SendOrderConfirmation` | `EMAIL_SENT` |
+| `STARTED` | A new Checkout execution is initialized after receiving a `PlaceOrderRequest`. | `create_execution()` inserts a new execution record with all 11 checkpoints initialized to `False`. |
+| `COMPLETED` | All nine required checkpoints are `True`, and the required Checkout workflow completes without an exception. | `update_execution()` persists `COMPLETED`, invariant results, and DU coverage. |
+| `FAILED` | An exception occurs during the required Checkout workflow, including validation failures, payment/shipping failures, or incomplete required checkpoints. | `update_execution()` attempts to persist `FAILED`, the error message, and available invariant/DU coverage results. |
 
-**Internal Python Functions:** `calculate_total()`, `validate_order_result()`, `update_checkpoint()`.
+**Additional Rules:**
+
+- Checkpoints are marked `True` only after the corresponding operation or validation succeeds.
+- A checkpoint remaining `False` does not independently trigger `FAILED`; failure is determined by the required workflow and its validation checks.
+- `CART_CLEARED` and `EMAIL_SENT` are non-blocking checkpoints. Their failures do not change an already `COMPLETED` execution to `FAILED`.
+- If MongoDB failure persistence itself fails, the original Checkout exception is preserved.
+
+
+-------
+### WP2 — Business Invariant Validation
+
+WP2 introduces eight business invariants to validate data consistency, payment safety, and order correctness throughout the Checkout Agent v2 workflow.
+
+#### 7.4 Business Invariant Definitions
+
+| ID | Invariant | Validation Criteria |
+|---|---|---|
+| `INV-01` | Cart User Consistency | The user ID in the cart retrieval arguments must match the original Checkout request. |
+| `INV-02` | Shipping Address Consistency | The shipping quote address must match the address in the original Checkout request. |
+| `INV-03` | Shipping Item Consistency | Product IDs and quantities in the shipping quote must match the retrieved cart items. |
+| `INV-04` | Product Currency Consistency | Every product must have exactly one matching price conversion into the requested currency. |
+| `INV-05` | Order Total Validation | The order total must be calculated by Python using validated product prices, quantities, and shipping cost in a consistent currency. |
+| `INV-06` | Payment Amount Consistency | The payment amount must originate from the validated Python-calculated order total. |
+| `INV-07` | Duplicate Payment Prevention | Payment must not be attempted if a previous payment attempt has already been recorded in the execution state. |
+| `INV-08` | Shipping Tracking ID Validation | The shipping response must provide a non-empty tracking ID before constructing the final order result. |
+
+#### 7.5 Invariant Evaluation and Persistence
+
+| Result | Criteria | Execution Behavior |
+|---|---|---|
+| `True` | The corresponding invariant validation passes. | Record the successful invariant result and continue the Checkout workflow. |
+| `False` | The corresponding invariant validation fails. | Record the failed invariant result and raise an exception to stop the required workflow. |
+| Not Evaluated | The execution has not reached the corresponding validation, or fails before its result is recorded. | Leave the invariant absent from the results dictionary. |
+
+**Implementation Rules:**
+
+- Invariants are evaluated by deterministic Python logic rather than relying on Gemini's judgment.
+- `record_invariant()` stores each evaluated result in `state["invariants"]`.
+- Invariant failures interrupt the required Checkout workflow and trigger WP1's `FAILED` handling.
+- On successful Checkout completion, all eight invariant results are persisted to MongoDB.
+- On failure, the available invariant results are preserved and MongoDB persistence is attempted.
+- Invariants that have not been evaluated are not automatically classified as `False`.
+
+#### 7.6 Relationship Between WP1 and WP2
+
+| WP1 — Checkpoint Monitoring | WP2 — Invariant Validation |
+|---|---|
+| Tracks execution progress and completion status. | Validates data consistency and business constraints. |
+| Stores 11 checkpoint flags. | Stores up to 8 evaluated invariant results. |
+| Uses `STARTED`, `COMPLETED`, and `FAILED`. | Uses `True`, `False`, or an absent result for each invariant. |
+| Determines completion using 9 required checkpoints. | Prevents invalid execution from progressing to later operations. |
+
+**Persistence:** Both checkpoint results and invariant evaluations are associated with the same `execution_id` in the MongoDB `checkout_agent.executions` collection.
+
+--------
+### WP3 — Definition–Use Pair Coverage Instrumentation
+
+WP3 introduces data-flow coverage instrumentation to track predefined Definition–Use (DU) pairs during Checkout Agent v2 execution. The collected coverage information is persisted in MongoDB for subsequent testing and analysis.
+
+#### 7.6 Definition–Use Pair Design
+
+| DU ID | Variable | Definition | Use | Type |
+|---|---|---|---|---|
+| `DU-01` | `user_id` | Extracted from `request.user_id`. | Passed to `run_decision_loop()`. | c-use |
+| `DU-02` | `address` | Constructed from the original Checkout request. | Passed to `run_decision_loop()`. | c-use |
+| `DU-03` | `cart_items` | Retrieved from the cart tool result. | Used in shipping item comparison. | c-use |
+| `DU-04` | `state["total"]` | Set by Python total calculation. | Assigned as the payment amount. | c-use |
+| `DU-05` | `state["total_validated"]` | Set to `True` after successful total validation. | Evaluated in the total validation condition. | p-use |
+| `DU-06` | `payment_result` | Returned by `charge_payment()`. | Used to extract the transaction ID. | c-use |
+| `DU-07` | `shipping_result` | Returned by `ship_order()`. | Used to extract the tracking ID. | c-use |
+
+**Coverage Target:** Seven predefined DU-pairs across request processing, order validation, payment, and shipping.
+
+#### 7.7 Coverage Recording and Persistence
+
+| Operation | Implementation |
+|---|---|
+| Initialize | `state["du_coverage"] = []` |
+| Record | `record_du(state, du_id)` |
+| Prevent Duplicates | Each DU ID is recorded at most once per execution. |
+| Early Coverage | DU-01 and DU-02 are temporarily recorded before the Agent returns its execution state. |
+| Successful Execution | Persist the recorded DU IDs to MongoDB when Checkout reaches `COMPLETED`. |
+| Failed Execution | Attempt to persist available DU IDs when Checkout raises an exception. |
+
+**Implementation Rules:**
+
+- DU coverage is recorded through explicit instrumentation in `checkout.py`.
+- A DU ID is recorded when execution reaches its designated instrumentation point.
+- Coverage is maintained separately for each Checkout execution.
+- Early coverage is merged into the returned execution state to preserve DU-01 and DU-02.
+- Coverage records are persisted in the `du_coverage` field of the MongoDB execution document.
+
+#### 7.8 Coverage Calculation
+
+DU-pair coverage is calculated as:
+
+\[
+\text{DU Coverage} = \frac{\text{Number of Covered DU-pairs}}{\text{Total Defined DU-pairs}} \times 100\%
+\]
+
+For the current implementation:
+
+\[
+\text{DU Coverage} = \frac{|\text{du\_coverage}|}{7} \times 100\%
+\]
+
+**Coverage Criteria:**
+
+| Execution Scenario | Expected Covered DU-pairs | Coverage |
+|---|---|---|
+| Successful Checkout | DU-01 to DU-07 | 7/7 (100%) |
+| Gemini Decision Loop Failure | DU-01, DU-02 | 2/7 (28.57%) |
+| Payment Service Failure | DU-01 to DU-05 | 5/7 (71.43%) |
+| Shipping Service Failure | DU-01 to DU-06 | 6/7 (85.71%) |
+| Missing Shipping Tracking ID | DU-01 to DU-07 | 7/7 (100%) |
+
+**Note:** DU coverage measures execution-path coverage, not Checkout correctness. A failed Checkout may still achieve high DU coverage if the failure occurs late in the workflow.
+
+------
+
+### 8.1 Correctness and Data Consistency Evaluation Criteria
+
+#### 8.1.1 Data Extraction from MongoDB
+
+The evaluation uses execution records stored in the MongoDB `checkout_agent.executions` collection.
+
+| Work Package | MongoDB Field | Evaluation Purpose |
+|---|---|---|
+| WP1 | `status` | Determine whether the Checkout execution completed successfully. |
+| WP1 | `checkpoints` | Verify the completion of all 9 required checkpoints. |
+| WP2 | `invariants` | Evaluate the 8 business invariants. |
+| WP3 | `du_coverage` | Measure the coverage of 7 predefined Definition–Use pairs. |
+
+**Note:** DU-pair coverage is a supporting execution-path metric and is not used as a direct correctness criterion.
+
+#### 8.1.2 Correctness Evaluation Criteria
+
+| Criterion | Pass Condition |
+|---|---|
+| C1 — Execution Status | `status == "COMPLETED"` |
+| C2 — Required Checkpoints | All 9 required checkpoints are `True`. |
+| C3 — Business Invariants | All 8 business invariants (`INV-01`–`INV-08`) are `True`. |
+| C4 — Response Validation | The gRPC response conforms to the Protobuf schema, and the Order ID, Tracking ID, items, and monetary values satisfy the predefined business rules. |
+
+**Correctness Decision:**
+
+$$
+\text{Correct} = C1 \land C2 \land C3 \land C4
+$$
+
+A Checkout execution is considered correct only when all four criteria are satisfied.
+
+#### 8.1.3 Data Consistency Evaluation Criteria
+
+| Criterion | MongoDB Evidence | Pass Condition |
+|---|---|---|
+| D1 — User Consistency | `INV-01` | Cart User ID matches the original Checkout Request User ID. |
+| D2 — Address Consistency | `INV-02` | Shipping Address matches the original Checkout Request Address. |
+| D3 — Item Consistency | `INV-03` | Shipping Items and quantities match the retrieved Cart Items. |
+| D4 — Currency Consistency | `INV-04`, `INV-05` | Product prices and the calculated order total use the validated currency, with correct total calculation. |
+| D5 — Payment Consistency | `INV-06`, `INV-07` | Payment uses the validated order total, and duplicate payment attempts are prevented. |
+| D6 — Shipping Consistency | `INV-08` | Shipping returns a non-empty Tracking ID. |
+
+**Data Consistency Decision:**
+
+$$
+\text{Consistent} = D1 \land D2 \land D3 \land D4 \land D5 \land D6
+$$
+
+A Checkout execution passes the implemented data consistency checks only when all eight invariants are `True`.
+
+#### 8.1.4 Evaluation Metrics
+
+**Percentage of Correct Responses:**
+
+$$
+\text{Correctness Rate} =
+\frac{\text{Number of Requests Satisfying C1--C4}}
+{\text{Total Evaluated Requests}}
+\times 100\%
+$$
+
+**Percentage of Data-Consistent Executions:**
+
+$$
+\text{Data Consistency Rate} =
+\frac{\text{Number of Requests Satisfying D1--D6}}
+{\text{Total Evaluated Requests}}
+\times 100\%
+$$
+
+Failed requests and executions with missing required validation results are not counted as passing. Missing or unevaluated invariants should be distinguished from explicitly failed invariants during result analysis.
+
+**Evaluation Scope:** C1–C3 and D1–D6 use MongoDB execution records. C4 additionally requires the corresponding gRPC response collected by the test runner. The current invariants validate Checkout Agent's internal data consistency; they do not independently verify external Payment or Shipping service state.
+
+------
 
 ## 9. MongoDB Schema Design
 
 **Database:** `checkout_agent`  
 **Collection:** `executions`
 
+Each Checkout execution is stored as a MongoDB document identified by a unique `execution_id`. The document contains execution status, checkpoints, business invariant results, and DU-pair coverage.
+
+### 9.1 Execution Document Schema
+
 ```json
 {
   "execution_id": "exec-001",
-  "status": "STARTED",
+  "user_id": "demo-user-001",
+  "status": "COMPLETED",
   "checkpoints": {
-    "CART_RETRIEVED": false,
-    "PRODUCTS_RETRIEVED": false,
-    "PRODUCT_PRICES_CONVERTED": false,
-    "SHIPPING_QUOTED": false,
-    "SHIPPING_COST_CONVERTED": false,
-    "TOTAL_CALCULATED": false,
-    "PAYMENT_CONFIRMED": false,
-    "SHIPMENT_CONFIRMED": false,
-    "ORDER_RESULT_VALID": false,
+    "CART_RETRIEVED": true,
+    "PRODUCTS_RETRIEVED": true,
+    "PRODUCT_PRICES_CONVERTED": true,
+    "SHIPPING_QUOTED": true,
+    "SHIPPING_COST_CONVERTED": true,
+    "TOTAL_CALCULATED": true,
+    "PAYMENT_CONFIRMED": true,
+    "SHIPMENT_CONFIRMED": true,
+    "ORDER_RESULT_VALID": true,
     "CART_CLEARED": false,
     "EMAIL_SENT": false
-  }
+  },
+  "invariants": {
+    "INV-01": true,
+    "INV-02": true,
+    "INV-03": true,
+    "INV-04": true,
+    "INV-05": true,
+    "INV-06": true,
+    "INV-07": true,
+    "INV-08": true
+  },
+  "du_coverage": [
+    "DU-01",
+    "DU-02",
+    "DU-03",
+    "DU-04",
+    "DU-05",
+    "DU-06",
+    "DU-07"
+  ],
+  "created_at": "2026-11-15T10:00:00Z",
+  "updated_at": "2026-11-15T10:00:05Z",
+  "error": null
 }
 ```
 
-**Execution Status:** `STARTED` / `COMPLETED` / `FAILED`
+*Example of a successfully completed Checkout execution. Non-blocking checkpoints may remain `False`.*
 
-Checkpoints are updated by Python after validating tool execution results. A `false` value means the checkpoint has not been confirmed successful.
+### 9.2 Field Definitions
 
+| Field | Type | Description |
+|---|---|---|
+| `execution_id` | String (UUID) | Unique identifier for each Checkout execution. |
+| `user_id` | String | User ID from the original Checkout request. |
+| `status` | String | Execution status: `STARTED`, `COMPLETED`, or `FAILED`. |
+| `checkpoints` | Object | WP1: 11 checkpoint flags indicating completed operations. |
+| `invariants` | Object | WP2: Evaluated business invariants (`INV-01`–`INV-08`) stored as Boolean values. |
+| `du_coverage` | Array[String] | WP3: Covered Definition–Use pair IDs (`DU-01`–`DU-07`). |
+| `created_at` | BSON Date | Timestamp when the execution record was created. |
+| `updated_at` | BSON Date | Timestamp of the most recent database update. |
+| `error` | String / Null | Error message when execution fails; otherwise `null`. |
 
-# Demo Runbook
+### 9.3 Persistence Behavior
+
+- **Initialization:** `create_execution()` inserts a new document with `STARTED` status, all checkpoints set to `False`, an empty `invariants` object, and an empty `du_coverage` array.
+- **Execution Updates:** `update_execution()` persists checkpoint progress during the required Checkout workflow.
+- **Successful Execution:** `COMPLETED` status, invariant results, and DU coverage are persisted after all required checkpoints pass.
+- **Failed Execution:** The system attempts to persist `FAILED`, the error message, and available invariant/DU coverage results.
+- **Non-blocking Operations:** Successful cart clearing and email confirmation update their respective checkpoint flags without changing the completed execution status.
+
+**Data Retrieval:** `get_execution(execution_id)` retrieves the stored execution document for monitoring and evaluation.
+
+-----
+
+# 10. Demo Runbook
 
 ## Step 1 — Connect to the GKE Cluster
 
@@ -462,4 +742,87 @@ Do not delete the GKE Cluster or Artifact Registry Repository.
 - A retained GKE Autopilot Cluster and other Google Cloud resources may still incur charges.
 - Disabling Vertex AI prevents new calls through that API but does not cancel previously incurred charges.
 - Existing IAM permissions and Docker Images are preserved for future deployments.
+
+-----------
+
+## 11. Testing
+
+The `tests/` directory contains unit tests, mock-based workflow tests, and integration tests for Checkout Agent v2.
+
+### 11.1 Test Files
+
+| Test File | Purpose | Type |
+|---|---|---|
+| `test_calculate_total.py` | Validate order total calculation. | Unit |
+| `test_execution_state.py` | Verify execution state initialization and management. | Unit |
+| `test_invariant_recorder.py` | Verify invariant recording and validation. | Unit |
+| `test_invariants.py` | Validate currency and total calculation invariants. | Unit |
+| `test_payment_guard.py` | Verify payment validation and guard conditions. | Unit |
+| `test_ship_order.py` | Test shipping order logic using mocks. | Unit / Mock |
+| `test_checkout_persistence.py` | Verify checkpoint, invariant, and execution status persistence using mocks. | Unit / Mock |
+| `test_du_coverage.py` | Verify DU-pair recording and coverage across checkout scenarios. | Unit / Mock |
+| `test_database.py` | Verify MongoDB execution record operations. | Integration |
+| `test_database_integration.py` | Verify real MongoDB Atlas connection and CRUD operations. | Integration |
+| `test_gemini.py` | Verify Gemini model connectivity and response generation. | Integration |
+| `test_tool_selection.py` | Verify Gemini function selection. | Integration |
+| `test_tool_execution.py` | Verify Gemini tool-call generation. | Integration |
+| `test_function_response.py` | Verify Gemini function-calling round trips. | Integration |
+| `test_decision_loop.py` | Test the complete LLM decision loop. | Integration |
+| `test_get_product.py` | Verify ProductCatalog Service gRPC calls. | Integration |
+| `test_convert_currency.py` | Verify Currency Service gRPC calls. | Integration |
+| `test_shipping_quote.py` | Verify Shipping Service gRPC calls. | Integration |
+| `test_checkout_integration.py` | Verify the Checkout workflow with mocked payment and shipping operations. | Integration |
+| `test_grpc_checkout.py` | Verify Checkout Service through its gRPC interface. | Integration |
+| `test_client.py` | Manual gRPC client for submitting Checkout requests (not a pytest test). | Manual |
+
+### 11.2 Running Tests
+
+Run commands from the project root with the Checkout Agent virtual environment activated.
+
+**Run all Unit / Mock Tests:**
+
+```bash
+python -m pytest src/checkoutagent/tests/ -m "not integration" -v
+```
+
+Latest verified result: **35 passed, 17 deselected**.
+
+**Run all Integration Tests:**
+
+```bash
+python -m pytest src/checkoutagent/tests/ -m integration -v
+```
+
+Integration tests require their corresponding external services, such as MongoDB Atlas, Gemini / Vertex AI, or backend gRPC microservices.
+
+**Run an individual test file:**
+
+```bash
+python -m pytest src/checkoutagent/tests/test_<name>.py -v
+```
+
+Replace `test_<name>.py` with any pytest test filename from Section 11.1.
+
+For example:
+
+```bash
+# Checkout Persistence
+python -m pytest src/checkoutagent/tests/test_checkout_persistence.py -v
+
+# DU-pair Coverage
+python -m pytest src/checkoutagent/tests/test_du_coverage.py -v
+
+# MongoDB Integration
+python -m pytest src/checkoutagent/tests/test_database_integration.py -v
+```
+
+**Run the manual gRPC client:**
+
+```bash
+python src/checkoutagent/tests/test_client.py
+```
+
+This requires a running Checkout gRPC server at the address configured in the script.
+
+**Test Markers:** Integration tests use `@pytest.mark.integration`, registered in the root `pytest.ini`, to separate external-service tests from regular regression tests.
 

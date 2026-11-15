@@ -171,13 +171,13 @@ Python validation logic will enforce required execution constraints and prevent 
 
 **Subtasks:**
 
-- [ ] Preserve the existing 11 workflow checkpoints.
-- [ ] Define the MongoDB execution record schema.
-- [ ] Implement MongoDB connectivity and execution state persistence.
-- [ ] Define and implement selected workflow invariants.
-- [ ] Identify and instrument selected DU-pairs.
-- [ ] Store checkpoint, invariant, and coverage results.
-- [ ] Verify MongoDB record creation and updates.
+- [x] Preserve the existing 11 workflow checkpoints.
+- [x] Define the MongoDB execution record schema.
+- [x] Implement MongoDB connectivity and execution state persistence.
+- [x] Define and implement selected workflow invariants.
+- [x] Identify and instrument selected DU-pairs.
+- [x] Implement storage of checkpoint, invariant, and coverage results.
+- [x] Verify MongoDB record creation and updates using real Atlas integration tests.
 - [ ] Integrate MongoDB into the GKE deployment.
 
 
@@ -303,19 +303,20 @@ Python validation logic will enforce required execution constraints and prevent 
 
 ## 5. Workload Design
 
-Three representative Checkout test cases will be used to evaluate Checkout v1 and Checkout Agent v2 under comparable workloads.
+The experiment will reuse the built-in **Locust-based Load Generator** provided by Google Online Boutique to generate realistic user traffic for Checkout v1 and Checkout Agent v2.
 
-### 5.1 Test Cases
+### 5.1 Workload Generation
 
-| Test Case | Cart Configuration | Currency | Evaluation Focus |
-|---|---|---|---|
-| TC01 — Basic Checkout | One product × 1 | USD | Basic checkout functionality |
-| TC02 — Quantity Checkout | One product × 3 | CAD | Quantity handling and currency conversion |
-| TC03 — Multiple-Item Checkout | Three different products × 1 each | CAD | Multi-item total calculation and shipping |
+| Component | Configuration |
+|---|---|
+| Load Generator | Google Online Boutique built-in Load Generator (Locust) |
+| Workload | Simulated user sessions, including product browsing, cart operations, and Checkout |
+| Target | Online Boutique Frontend |
+| Traffic Routing | Canary routing between Checkout v1 and v2 |
+| Load Configuration | Number of simulated users and spawn rate |
+| Test Duration | Fixed duration for each Canary stage |
 
-All test cases will use valid test payment information, fixed shipping addresses, and known product IDs.
-
-Equivalent but isolated cart data will be prepared for v1 and v2 to ensure fair comparisons.
+The same workload configuration will be applied at each stage to ensure comparable measurements.
 
 ### 5.2 Canary Workload
 
@@ -326,37 +327,37 @@ Equivalent but isolated cart data will be prepared for v1 and v2 to ensure fair 
 | Stage 3 | 50% | 50% |
 | Stage 4 — Full Promotion | 0% | 100% |
 
-**Proposed Workload:** 6 requests/minute, 5 minutes per stage.
+The actual traffic distribution will be recorded and verified during each stage.
 
-The same request rate and test case distribution will be maintained across stages. Actual traffic distribution will be recorded.
-
-A small pilot test will be conducted before the full experiment to verify the workload configuration and estimate Gemini usage costs.
+A small pilot test will be conducted to determine an appropriate workload intensity and estimate Gemini API usage costs before the full experiment.
 
 ### 5.3 Experimental Workflow
 
 ```text
-Prepare Test Cases (TC01–TC03)
-              |
-              v
-      Python Test Runner
-              |
-              v
-    Canary Traffic Routing
-              |
-       +------+------+
-       |             |
-       v             v
-  Checkout v1   Checkout v2
-       |             |
-       +------+------+
-              |
-              v
-       Record Results
-              |
-              v
- Availability / Latency
-  Correctness / Cost
-              |
-              v
-    Promotion or Rollback
+Online Boutique Load Generator (Locust)
+                 |
+                 v
+          Online Boutique Frontend
+                 |
+                 v
+          Canary Traffic Routing
+                 |
+          +------+------+
+          |             |
+          v             v
+     Checkout v1   Checkout v2
+          |             |
+          +------+------+
+                 |
+                 v
+       Monitoring & Evaluation
+                 |
+                 v
+       Availability / Latency
+        Correctness / Cost
+                 |
+                 v
+         Promotion or Rollback
 ```
+
+**Evaluation:** Operational metrics will be collected through monitoring instrumentation, while Checkout v2 execution records stored in MongoDB will support correctness, data consistency, and DU-pair coverage analysis.
