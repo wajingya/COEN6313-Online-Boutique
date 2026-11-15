@@ -2,3 +2,4 @@ grpcio==1.85.1
 protobuf==7.36.2
 google-genai==2.34.0
 python-dotenv==1.2.4
+pymongo==4.19.0
