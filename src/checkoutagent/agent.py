@@ -7,7 +7,7 @@ from tools import get_cart, get_product, convert_currency, get_shipping_quote
 from state import create_execution_state
 
 
-PROJECT_ID = "coen6313-onlineboutique"
+PROJECT_ID = "coen6313-onlineboutique-2026"
 # LOCATION = "us-central1"
 LOCATION = "global"
 # MODEL_NAME = "gemini-2.5-flash"
