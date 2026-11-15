@@ -236,15 +236,16 @@ EMAIL_SERVICE_ADDR = os.getenv(
 )
 
 
-def send_confirmation(email: str, order: dict) -> dict:
+def send_confirmation(email: str, order: demo_pb2.OrderResult) -> dict:
     if not isinstance(email, str) or not email:
         raise ValueError("Invalid email")
 
-    order_result = demo_pb2.OrderResult(**order)
+    if not isinstance(order, demo_pb2.OrderResult):
+        raise ValueError("Invalid order result")
 
     request = demo_pb2.SendOrderConfirmationRequest(
         email=email,
-        order=order_result,
+        order=order,
     )
 
     with grpc.insecure_channel(EMAIL_SERVICE_ADDR) as channel:
@@ -254,4 +255,3 @@ def send_confirmation(email: str, order: dict) -> dict:
     return {
         "success": True,
     }
-

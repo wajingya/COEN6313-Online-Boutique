@@ -1,6 +1,6 @@
 from agent import run_decision_loop
 from state import build_validated_order_state
-from tools import charge_payment, ship_order
+from tools import charge_payment, ship_order, empty_cart, send_confirmation
 
 import uuid
 from genproto import demo_pb2
@@ -149,6 +149,19 @@ def execute_checkout(request):
     )
 
     state["checkpoints"]["ORDER_RESULT_VALID"] = True
+
+    # 8. Clear cart after successful checkout
+    empty_cart(user_id)
+
+    state["checkpoints"]["CART_CLEARED"] = True
+
+    # 9. Send order confirmation email
+    send_confirmation(
+        email=request.email,
+        order=order,
+    )
+
+    state["checkpoints"]["EMAIL_SENT"] = True
 
     # TODO [MongoDB]: Persist payment, shipping and order checkpoints.
     # PAYMENT_CONFIRMED, SHIPMENT_CONFIRMED, ORDER_RESULT_VALID.

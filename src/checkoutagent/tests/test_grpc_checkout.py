@@ -19,7 +19,9 @@ def test_grpc_checkout():
 
     try:
         with patch("checkout.charge_payment") as mock_payment, \
-             patch("checkout.ship_order") as mock_shipping:
+            patch("checkout.ship_order") as mock_shipping, \
+            patch("checkout.empty_cart") as mock_empty_cart, \
+            patch("checkout.send_confirmation") as mock_email:
 
             mock_payment.return_value = {
                 "transaction_id": "MOCK-TXN-001",
@@ -50,6 +52,8 @@ def test_grpc_checkout():
 
             mock_payment.assert_called_once()
             mock_shipping.assert_called_once()
+            mock_empty_cart.assert_called_once_with("demo-user-001")
+            mock_email.assert_called_once()
 
             assert response.order.order_id
             assert response.order.shipping_tracking_id == "MOCK-TRACKING-001"
