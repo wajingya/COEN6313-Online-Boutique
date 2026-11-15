@@ -59,6 +59,7 @@ def create_execution(user_id: str) -> str:
         },
         "invariants": {},
         "du_coverage": [],
+        "expected_order": None,  # Store the validated, non-sensitive expected order snapshot.
         "created_at": now,
         "updated_at": now,
         "error": None,
@@ -77,6 +78,8 @@ def update_execution(execution_id: str, **fields) -> None:
     # **fields collects all additional keyword arguments into a dictionary.
     # This allows the function to update different fields using a single interface.
     # This is used to make this function as a general function for every update actions and fields
+
+    # If there is no updating fields, termiate the update.
     if not fields:
         return
 
@@ -86,6 +89,7 @@ def update_execution(execution_id: str, **fields) -> None:
         "checkpoints",
         "invariants",
         "du_coverage",
+        "expected_order",
         "error",
     }
 
@@ -122,3 +126,43 @@ def get_execution(execution_id: str) -> dict | None:
         {"execution_id": execution_id},
         {"_id": 0},
     )
+
+
+
+def list_executions(limit: int = 100) -> list[dict]:
+    """Retrieve recent checkout execution records from MongoDB."""
+
+    # Check whether the requested number of records is valid.
+    if type(limit) is not int or limit <= 0:
+        raise ValueError("limit must be a positive integer")
+
+    # Get the existing MongoDB executions collection.
+    collection = get_collection()
+
+    # Specify the fields required for checkout evaluation.
+    fields = {
+        "_id": 0,
+        "execution_id": 1,
+        "status": 1,
+        "checkpoints": 1,
+        "invariants": 1,
+        "du_coverage": 1,
+        "expected_order": 1,  # Retrieve the expected order snapshot for C4 validation.
+    }
+
+    # Retrieve execution documents from MongoDB.
+    # An empty filter means no status-based filtering.
+    cursor = collection.find({}, fields)
+
+    # Sort documents by creation time, newest first.
+    cursor = cursor.sort("created_at", -1)
+
+    # Retrieve at most the requested number of documents.
+    cursor = cursor.limit(limit)
+
+    # Convert the MongoDB cursor into a Python list.
+    records = list(cursor)
+
+    # Return the records for correctness and consistency evaluation.
+    return records
+
