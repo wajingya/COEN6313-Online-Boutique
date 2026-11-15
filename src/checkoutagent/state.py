@@ -41,6 +41,7 @@ def create_execution_state() -> dict:
     return {
         "status": "STARTED",
         "invariants": {},
+        "du_coverage": [],
         "items": [],
         "shipping_cost": None,
         "total": None,
@@ -72,6 +73,14 @@ def record_invariant(state: dict, invariant_id: str, passed: bool) -> None:
         raise TypeError("Invariant result must be a boolean")
 
     state["invariants"][invariant_id] = passed
+
+
+def record_du(state: dict, du_id: str) -> None:
+    """
+    Record a covered Definition-Use pair in the execution state.
+    """
+    if du_id not in state["du_coverage"]:
+        state["du_coverage"].append(du_id)
 
 
 def validate_and_set_total(state: dict) -> dict:

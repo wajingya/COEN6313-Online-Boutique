@@ -5,6 +5,9 @@ from datetime import datetime, timezone
 
 from pymongo import MongoClient
 
+from pathlib import Path
+from dotenv import load_dotenv
+
 
 DATABASE_NAME = "checkout_agent"
 COLLECTION_NAME = "executions"
@@ -23,9 +26,13 @@ CHECKPOINT_NAMES = [
     "EMAIL_SENT",
 ]
 
-
 def get_collection():
     """Connect to MongoDB and return the executions collection."""
+    # Load the local .env file without overriding existing environment variables.
+    env_path = Path(__file__).resolve().parent / ".env"
+    # If MONGODB_URI already exists, it will not be overridden.
+    load_dotenv(env_path, override=False)
+
     # Read the MongoDB connection URI from the environment variable.
     uri = os.environ["MONGODB_URI"]
     # Build the MongoDB Client

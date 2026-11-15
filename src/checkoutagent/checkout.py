@@ -1,5 +1,5 @@
 from agent import run_decision_loop
-from state import build_validated_order_state, record_invariant
+from state import build_validated_order_state, record_invariant, record_du
 from tools import charge_payment, ship_order, empty_cart, send_confirmation
 
 from database import create_execution, update_execution
@@ -56,6 +56,9 @@ def execute_checkout(request):
     # Keep a reference to the execution state for failure persistence.
     state = None
 
+    # Track early DU-pairs before the agent returns its execution state.
+    early_coverage = {"du_coverage": []}
+
     # [MongoDB]: Capture failures during the required checkout workflow.
     try:
 
@@ -68,6 +71,12 @@ def execute_checkout(request):
         }
 
         # 2. Run Gemini with read-only tools
+        # DU-01: user_id is used by the agent decision loop.
+        record_du(early_coverage, "DU-01")
+
+        # DU-02: address is used by the agent decision loop.
+        record_du(early_coverage, "DU-02")
+
         result = run_decision_loop(
             user_id=user_id,
             currency=currency,
@@ -77,6 +86,11 @@ def execute_checkout(request):
 
         # 3. Build validated order state
         state = result["execution_state"]
+
+        # Merge early DU coverage into the returned execution state.
+        for du_id in early_coverage["du_coverage"]:
+            record_du(state, du_id)
+
         state = build_validated_order_state(state)
 
         # Validate tool arguments against the original request
@@ -118,15 +132,26 @@ def execute_checkout(request):
         # INV-02 — Shipping Address - True
         record_invariant(state, "INV-02", True)
 
+
         # Verify that the shipping items match the original cart items.
-        if normalize_items(quote_args["items"]) != normalize_items(cart_items):
+        shipping_items_match = (
+            normalize_items(quote_args["items"]) == normalize_items(cart_items)
+        )
+        # DU-03: cart_items is used in shipping item comparison.
+        record_du(state, "DU-03")
+
+        if not shipping_items_match:
             # INV-03 — Shipping Items - False
             record_invariant(state, "INV-03", False)
             raise ValueError("Shipping items mismatch")
+
         # INV-03 — Shipping Items - True
         record_invariant(state, "INV-03", True)
 
+
         # 4. Verify total calculation
+        # DU-05: total_validated is used in the validation predicate.
+        record_du(state, "DU-05")
         if not state["total_validated"]:
             raise RuntimeError("Order total validation failed")
 
@@ -139,6 +164,9 @@ def execute_checkout(request):
         # 4. Payment preparation
         # Only use the total calculated by Python.
         payment_amount = state["total"]
+
+        # DU-04: validated order total is used as the payment amount.
+        record_du(state, "DU-04")
 
         if not state["total_validated"]:
             # INV-06 — Payment Amount Consistency - False
@@ -176,6 +204,8 @@ def execute_checkout(request):
 
         state["payment_confirmed"] = True
         state["transaction_id"] = payment_result["transaction_id"]
+        # DU-06: payment_result is used to retrieve the transaction ID.
+        record_du(state, "DU-06")
         state["checkpoints"]["PAYMENT_CONFIRMED"] = True
 
         # [MongoDB]: Persist the PAYMENT_CONFIRMED checkpoint.
@@ -205,9 +235,13 @@ def execute_checkout(request):
         )
 
         # 7. Build OrderResult
+        tracking_id = shipping_result["tracking_id"]
+
+        # DU-07: shipping_result is used to retrieve the tracking ID.
+        record_du(state, "DU-07")
         order = build_order_result(
             state,
-            shipping_result["tracking_id"],
+            tracking_id,
         )
 
         state["checkpoints"]["ORDER_RESULT_VALID"] = True
@@ -228,6 +262,7 @@ def execute_checkout(request):
             execution_id,
             status="COMPLETED",
             invariants=state["invariants"],
+            du_coverage=state["du_coverage"],
         )
 
     except Exception as e:
@@ -238,9 +273,21 @@ def execute_checkout(request):
                 "status": "FAILED",
                 "error": str(e),
             }
-            # Preserve invariant results if the execution state is available.
-            if isinstance(state, dict) and "invariants" in state:
-                failure_fields["invariants"] = state["invariants"]
+            
+            if isinstance(state, dict):
+                # Preserve invariant results if the execution state is available.
+                if "invariants" in state:
+                    failure_fields["invariants"] = state["invariants"]
+
+                # Merge early coverage with any DU-pairs recorded in the execution state.
+                coverage = list(state.get("du_coverage", []))
+                for du_id in early_coverage["du_coverage"]:
+                    if du_id not in coverage:
+                        coverage.append(du_id)
+                failure_fields["du_coverage"] = coverage
+            else:
+                # Preserve early DU coverage if the agent did not return its state.
+                failure_fields["du_coverage"] = list(early_coverage["du_coverage"])
 
             # Persist the failure details to MongoDB.
             update_execution(execution_id, **failure_fields)
