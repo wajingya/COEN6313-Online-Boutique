@@ -398,6 +398,23 @@ $$
 
 A Checkout execution is considered correct only when all four criteria are satisfied.
 
+**C4 — Final gRPC Response Validation**
+
+C4 validates only the final `PlaceOrderResponse` returned by Checkout Agent v2. It does not independently validate intermediate gRPC responses from Cart, Product Catalog, Currency, Payment, or Shipping Services. Those intermediate operations are assessed through the recorded checkpoints and business invariants.
+
+The final response is validated against the original `PlaceOrderRequest` and the `expected_order` snapshot stored in MongoDB for the same execution.
+
+| Criterion | Validation Target | Pass Condition |
+|---|---|---|
+| R1 — Response Structure | `PlaceOrderResponse.order` | The response is a valid `PlaceOrderResponse` containing an `OrderResult`. |
+| R2 — Order ID | `order.order_id` | The final Order ID is non-empty. |
+| R3 — Tracking ID | `order.shipping_tracking_id` | The final Shipping Tracking ID is non-empty. |
+| R4 — Order Information | `order.shipping_address`, `order.items` | The shipping address matches the original request; product IDs and quantities match the expected order without duplicates. |
+| R5 — Monetary Consistency | `order.items[].cost`, `order.shipping_cost` | Product costs and shipping cost match the expected order snapshot and use the expected currency. |
+
+**C4 Decision:** C4 passes only when all five response validation criteria (R1–R5) are satisfied. If the original request or expected order snapshot is unavailable, C4 is marked as Not Evaluated (`None`) rather than automatically passing.
+
+
 #### 8.1.3 Data Consistency Evaluation Criteria
 
 | Criterion | MongoDB Evidence | Pass Condition |
@@ -439,7 +456,7 @@ $$
 
 Failed requests and executions with missing required validation results are not counted as passing. Missing or unevaluated invariants should be distinguished from explicitly failed invariants during result analysis.
 
-**Evaluation Scope:** C1–C3 and D1–D6 use MongoDB execution records. C4 additionally requires the corresponding gRPC response collected by the test runner. The current invariants validate Checkout Agent's internal data consistency; they do not independently verify external Payment or Shipping service state.
+**Evaluation Scope:** C1–C3 and D1–D6 use MongoDB execution records. C4 validates the final `PlaceOrderResponse` against the original `PlaceOrderRequest` and the `expected_order` snapshot stored in MongoDB. The evaluation is invoked internally after a successful Checkout execution, without modifying the original gRPC API. The current invariants validate Checkout Agent's internal data consistency; they do not independently verify external Payment or Shipping service state.
 
 ------
 
