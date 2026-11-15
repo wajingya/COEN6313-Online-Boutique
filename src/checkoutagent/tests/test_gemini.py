@@ -2,7 +2,9 @@
 from agent import create_client, MODEL_NAME
 from google.genai import types
 
+import pytest
 
+@pytest.mark.integration
 def test_gemini():
     client = create_client()
 

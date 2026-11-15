@@ -92,7 +92,7 @@ def checkout_mocks():
         patch("checkout.send_confirmation") as mock_email,
     ):
         mock_create.return_value = "test-execution-001"
-        mock_agent.return_value = {"execution_state": {}}
+        mock_agent.return_value = {"execution_state": state}
         mock_state.return_value = state
 
 

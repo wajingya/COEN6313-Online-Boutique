@@ -2,7 +2,9 @@
 from agent import create_client, MODEL_NAME, GET_CART_DECLARATION
 from google.genai import types
 
+import pytest
 
+@pytest.mark.integration
 def test_tool_selection():
     client = create_client()
 

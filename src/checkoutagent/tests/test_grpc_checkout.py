@@ -6,7 +6,9 @@ from concurrent import futures
 from genproto import demo_pb2, demo_pb2_grpc
 from server import CheckoutService
 
+import pytest
 
+@pytest.mark.integration
 def test_grpc_checkout():
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=2))
 

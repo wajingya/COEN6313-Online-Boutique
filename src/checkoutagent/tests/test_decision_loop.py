@@ -2,6 +2,9 @@
 from agent import run_decision_loop
 from state import build_validated_order_state
 
+import pytest
+
+@pytest.mark.integration
 def test_decision_loop():
     result = run_decision_loop(
         user_id="demo-user-001",

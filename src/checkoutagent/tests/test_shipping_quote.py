@@ -1,7 +1,9 @@
 
 from tools import get_shipping_quote
 
+import pytest
 
+@pytest.mark.integration
 def test_shipping_quote():
     address = {
         "street_address": "1600 Amphitheatre Parkway",

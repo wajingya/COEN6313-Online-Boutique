@@ -7,7 +7,9 @@ from agent import (
 )
 from google.genai import types
 
+import pytest
 
+@pytest.mark.integration
 def test_tool_execution():
     client = create_client()
 

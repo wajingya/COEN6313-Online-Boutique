@@ -4,7 +4,9 @@ from unittest.mock import patch
 from genproto import demo_pb2
 from checkout import execute_checkout
 
+import pytest
 
+@pytest.mark.integration
 def test_checkout_integration():
     request = demo_pb2.PlaceOrderRequest(
         user_id="demo-user-001",

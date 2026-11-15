@@ -1,7 +1,9 @@
 
 from tools import convert_currency
 
+import pytest
 
+@pytest.mark.integration
 def test_convert_currency():
     result = convert_currency(
         currency_code="USD",
