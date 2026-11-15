@@ -77,6 +77,10 @@ def checkout_mocks():
     for name in REQUIRED_CHECKPOINTS[:6]:
         state["checkpoints"][name] = True
 
+    # Simulate invariants already validated by state.py.
+    state["invariants"]["INV-04"] = True
+    state["invariants"]["INV-05"] = True
+
     with (
         patch("checkout.create_execution") as mock_create,
         patch("checkout.update_execution") as mock_update,
@@ -94,10 +98,14 @@ def checkout_mocks():
 
         # Capture checkpoint values at the exact time of each database update.
         checkpoint_snapshots = []
+        invariant_snapshots = []
 
         def capture_update(execution_id, **fields):
             if "checkpoints" in fields:
                 checkpoint_snapshots.append(deepcopy(fields["checkpoints"]))
+
+            if "invariants" in fields:
+                invariant_snapshots.append(deepcopy(fields["invariants"]))
 
         mock_update.side_effect = capture_update
 
@@ -115,6 +123,7 @@ def checkout_mocks():
             "request": request,
             "state": state,
             "snapshots": checkpoint_snapshots,
+            "invariant_snapshots": invariant_snapshots,
             "create": mock_create,
             "update": mock_update,
             "agent": mock_agent,
@@ -144,6 +153,14 @@ def test_successful_checkout(checkout_mocks):
 
     assert status_updates(mocks["update"]) == ["COMPLETED"]
 
+    # IP-01: Verify that all eight invariants are persisted on completion.
+    invariant_snapshots = mocks["invariant_snapshots"]
+
+    assert len(invariant_snapshots) == 1
+    assert invariant_snapshots[0] == {
+        f"INV-{i:02d}": True for i in range(1, 9)
+    }
+
     # Verify checkpoint persistence at each required stage.
     snapshots = mocks["snapshots"]
 
@@ -161,6 +178,8 @@ def test_successful_checkout(checkout_mocks):
                for name in REQUIRED_CHECKPOINTS)
     assert response.order.shipping_tracking_id == "MOCK-TRACKING-001"
 
+    assert mocks["payment"].call_args.kwargs["amount"] == mocks["state"]["total"]
+
     mocks["cart"].assert_called_once()
     mocks["email"].assert_called_once()
 
@@ -174,6 +193,14 @@ def test_gemini_failure(checkout_mocks):
         execute_checkout(mocks["request"])
 
     assert status_updates(mocks["update"]) == ["FAILED"]
+
+    # No invariant results should be persisted before state initialization.
+    assert mocks["invariant_snapshots"] == []
+
+    # The failure update must not include an invariants field.
+    failure_update = mocks["update"].call_args
+    assert "invariants" not in failure_update.kwargs
+
     assert mocks["payment"].call_count == 0
 
 
@@ -257,3 +284,225 @@ def test_failure_persistence_error(checkout_mocks):
         execute_checkout(mocks["request"])
 
     assert status_updates(mocks["update"]) == ["FAILED"]
+
+
+
+def test_inv01_failure_persistence(checkout_mocks):
+    """IP-02: Cart user ID mismatch must persist INV-01=False."""
+    mocks = checkout_mocks
+
+    # Simulate an incorrect user ID in the cart tool arguments.
+    mocks["state"]["tool_results"][0]["arguments"]["user_id"] = "wrong-user"
+
+    with pytest.raises(ValueError, match="Cart user ID mismatch"):
+        execute_checkout(mocks["request"])
+
+    assert status_updates(mocks["update"]) == ["FAILED"]
+
+    # Verify that the failed invariant is persisted.
+    invariant_snapshots = mocks["invariant_snapshots"]
+
+    assert len(invariant_snapshots) == 1
+    assert invariant_snapshots[0]["INV-01"] is False
+
+    # Earlier validated invariants must be preserved.
+    assert invariant_snapshots[0]["INV-04"] is True
+    assert invariant_snapshots[0]["INV-05"] is True
+
+    # Later invariants must remain unevaluated.
+    assert "INV-02" not in invariant_snapshots[0]
+    assert "INV-03" not in invariant_snapshots[0]
+
+    mocks["payment"].assert_not_called()
+
+
+
+def test_inv02_failure_persistence(checkout_mocks):
+    """IP-03: Shipping address mismatch must persist INV-02=False."""
+    mocks = checkout_mocks
+
+    # Simulate an incorrect shipping address in the tool arguments.
+    mocks["state"]["tool_results"][1]["arguments"]["address"]["city"] = "Toronto"
+
+    with pytest.raises(ValueError, match="Shipping address mismatch"):
+        execute_checkout(mocks["request"])
+
+    assert status_updates(mocks["update"]) == ["FAILED"]
+
+    # Verify the persisted invariant results.
+    invariant_snapshots = mocks["invariant_snapshots"]
+
+    assert len(invariant_snapshots) == 1
+    assert invariant_snapshots[0]["INV-01"] is True
+    assert invariant_snapshots[0]["INV-02"] is False
+
+    # Earlier validated invariants must be preserved.
+    assert invariant_snapshots[0]["INV-04"] is True
+    assert invariant_snapshots[0]["INV-05"] is True
+
+    # INV-03 must remain unevaluated.
+    assert "INV-03" not in invariant_snapshots[0]
+
+    mocks["payment"].assert_not_called()
+
+
+def test_inv03_failure_persistence(checkout_mocks):
+    """IP-04: Shipping items mismatch must persist INV-03=False."""
+    mocks = checkout_mocks
+
+    # Simulate an incorrect product quantity in the shipping quote.
+    mocks["state"]["tool_results"][1]["arguments"]["items"][0]["quantity"] = 2
+
+    with pytest.raises(ValueError, match="Shipping items mismatch"):
+        execute_checkout(mocks["request"])
+
+    assert status_updates(mocks["update"]) == ["FAILED"]
+
+    # Verify the persisted invariant results.
+    invariant_snapshots = mocks["invariant_snapshots"]
+
+    assert len(invariant_snapshots) == 1
+    assert invariant_snapshots[0]["INV-01"] is True
+    assert invariant_snapshots[0]["INV-02"] is True
+    assert invariant_snapshots[0]["INV-03"] is False
+
+    # Earlier validated invariants must be preserved.
+    assert invariant_snapshots[0]["INV-04"] is True
+    assert invariant_snapshots[0]["INV-05"] is True
+
+    # Payment must not be attempted after validation failure.
+    mocks["payment"].assert_not_called()
+
+
+
+def test_inv08_failure_persistence(checkout_mocks):
+    """IP-05: Missing tracking ID must persist INV-08=False."""
+    mocks = checkout_mocks
+
+    # Simulate a shipping response without a tracking ID.
+    mocks["shipping"].return_value = {
+        "tracking_id": "",
+        "success": True,
+    }
+
+    with pytest.raises(ValueError, match="Missing tracking ID"):
+        execute_checkout(mocks["request"])
+
+    assert status_updates(mocks["update"]) == ["FAILED"]
+
+    # Verify that the failed invariant is persisted.
+    invariant_snapshots = mocks["invariant_snapshots"]
+
+    assert len(invariant_snapshots) == 1
+    assert invariant_snapshots[0]["INV-08"] is False
+
+    # All earlier invariant checks must have passed.
+    for i in range(1, 8):
+        assert invariant_snapshots[0][f"INV-{i:02d}"] is True
+
+    # Payment and shipping were attempted before tracking validation.
+    mocks["payment"].assert_called_once()
+    mocks["shipping"].assert_called_once()
+
+    # Non-blocking operations must not run after required workflow failure.
+    mocks["cart"].assert_not_called()
+    mocks["email"].assert_not_called()
+
+
+
+def test_inv04_failure_persistence(checkout_mocks):
+    """IP-06: Product currency validation failure must be persisted."""
+    mocks = checkout_mocks
+
+    # Simulate a validation failure after recording INV-04=False.
+    def fail_product_conversion(state):
+        state["invariants"]["INV-04"] = False
+        raise ValueError("Missing price conversion: product-001")
+
+    # Use the original execution state to verify reference preservation.
+    mocks["agent"].return_value = {
+        "execution_state": mocks["state"]
+    }
+    mocks["state"]["invariants"].clear()
+
+    with patch(
+        "checkout.build_validated_order_state",
+        side_effect=fail_product_conversion,
+    ):
+        with pytest.raises(ValueError, match="Missing price conversion"):
+            execute_checkout(mocks["request"])
+
+    assert status_updates(mocks["update"]) == ["FAILED"]
+
+    invariant_snapshots = mocks["invariant_snapshots"]
+
+    assert len(invariant_snapshots) == 1
+    assert invariant_snapshots[0] == {"INV-04": False}
+
+    mocks["payment"].assert_not_called()
+    mocks["shipping"].assert_not_called()
+
+
+
+def test_inv05_failure_persistence(checkout_mocks):
+    """IP-07: Total calculation failure must persist INV-05=False."""
+    mocks = checkout_mocks
+
+    # Simulate a failure after product currency validation succeeds.
+    def fail_total_calculation(state):
+        state["invariants"]["INV-04"] = True
+        state["invariants"]["INV-05"] = False
+        raise ValueError("Currency mismatch")
+
+    # Preserve the original state reference during validation.
+    mocks["agent"].return_value = {
+        "execution_state": mocks["state"]
+    }
+    mocks["state"]["invariants"].clear()
+
+    with patch(
+        "checkout.build_validated_order_state",
+        side_effect=fail_total_calculation,
+    ):
+        with pytest.raises(ValueError, match="Currency mismatch"):
+            execute_checkout(mocks["request"])
+
+    assert status_updates(mocks["update"]) == ["FAILED"]
+
+    # Verify that the failure and earlier success are persisted.
+    invariant_snapshots = mocks["invariant_snapshots"]
+
+    assert len(invariant_snapshots) == 1
+    assert invariant_snapshots[0] == {
+        "INV-04": True,
+        "INV-05": False,
+    }
+
+    # Payment and shipping must not run after total validation failure.
+    mocks["payment"].assert_not_called()
+    mocks["shipping"].assert_not_called()
+
+
+
+def test_inv07_failure_persistence(checkout_mocks):
+    """IP-08: Duplicate payment attempt must persist INV-07=False."""
+    mocks = checkout_mocks
+
+    # Simulate a payment attempt already recorded in the execution state.
+    mocks["state"]["payment_attempted"] = True
+
+    with pytest.raises(RuntimeError, match="Duplicate payment attempt"):
+        execute_checkout(mocks["request"])
+
+    assert status_updates(mocks["update"]) == ["FAILED"]
+
+    # Verify the persisted invariant results.
+    invariant_snapshots = mocks["invariant_snapshots"]
+
+    assert len(invariant_snapshots) == 1
+    assert invariant_snapshots[0]["INV-06"] is True
+    assert invariant_snapshots[0]["INV-07"] is False
+
+    # Payment must be blocked before calling the external payment service.
+    mocks["payment"].assert_not_called()
+    mocks["shipping"].assert_not_called()

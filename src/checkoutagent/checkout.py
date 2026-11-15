@@ -1,5 +1,5 @@
 from agent import run_decision_loop
-from state import build_validated_order_state
+from state import build_validated_order_state, record_invariant
 from tools import charge_payment, ship_order, empty_cart, send_confirmation
 
 from database import create_execution, update_execution
@@ -53,6 +53,9 @@ def execute_checkout(request):
     # [MongoDB]: Create a MongoDB execution record with STARTED status.
     execution_id = create_execution(user_id)
 
+    # Keep a reference to the execution state for failure persistence.
+    state = None
+
     # [MongoDB]: Capture failures during the required checkout workflow.
     try:
 
@@ -73,9 +76,8 @@ def execute_checkout(request):
         )
 
         # 3. Build validated order state
-        state = build_validated_order_state(
-            result["execution_state"]
-        )
+        state = result["execution_state"]
+        state = build_validated_order_state(state)
 
         # Validate tool arguments against the original request
         records = state["tool_results"]
@@ -90,7 +92,11 @@ def execute_checkout(request):
 
         # Verify that the cart belongs to the requesting user.
         if cart_records[0]["arguments"]["user_id"] != user_id:
+            # INV-01 — Cart User ID - False
+            record_invariant(state, "INV-01", False)
             raise ValueError("Cart user ID mismatch")
+        # INV-01 — Cart User ID - True
+        record_invariant(state, "INV-01", True)
 
         cart_items = cart_records[0]["result"]["items"]
 
@@ -106,11 +112,19 @@ def execute_checkout(request):
 
         # Verify that the shipping address matches the original request.
         if quote_args["address"] != address:
+            # INV-02 — Shipping Address - False
+            record_invariant(state, "INV-02", False)
             raise ValueError("Shipping address mismatch")
+        # INV-02 — Shipping Address - True
+        record_invariant(state, "INV-02", True)
 
         # Verify that the shipping items match the original cart items.
         if normalize_items(quote_args["items"]) != normalize_items(cart_items):
+            # INV-03 — Shipping Items - False
+            record_invariant(state, "INV-03", False)
             raise ValueError("Shipping items mismatch")
+        # INV-03 — Shipping Items - True
+        record_invariant(state, "INV-03", True)
 
         # 4. Verify total calculation
         if not state["total_validated"]:
@@ -127,7 +141,13 @@ def execute_checkout(request):
         payment_amount = state["total"]
 
         if not state["total_validated"]:
+            # INV-06 — Payment Amount Consistency - False
+            record_invariant(state, "INV-06", False)
             raise RuntimeError("Payment amount is not validated")
+
+        # INV-06 — Payment Amount Consistency - True
+        record_invariant(state, "INV-06", True)
+
 
         # Do not take payment details from Gemini.
         credit_card = {
@@ -137,9 +157,15 @@ def execute_checkout(request):
             "credit_card_expiration_month": request.credit_card.credit_card_expiration_month,
         }
 
+
         # 5. Simulated Payment
         if state["payment_attempted"]:
+            # INV-07 — Duplicate Payment Prevention - False
+            record_invariant(state, "INV-07", False)
             raise RuntimeError("Duplicate payment attempt")
+
+        # INV-07 — Duplicate Payment Prevention - True
+        record_invariant(state, "INV-07", True)
 
         state["payment_attempted"] = True
 
@@ -196,19 +222,29 @@ def execute_checkout(request):
         if not all(state["checkpoints"].get(name, False) for name in REQUIRED_CHECKPOINTS):
             raise RuntimeError("Required checkout checkpoints are incomplete")
 
-        # [MongoDB]: Mark the checkout execution as COMPLETED.
+
+        # [MongoDB]: Persist the final invariant results and mark checkout as COMPLETED.
         update_execution(
             execution_id,
             status="COMPLETED",
+            invariants=state["invariants"],
         )
+
     except Exception as e:
         # [MongoDB]: Attempt to persist the FAILED status.
         try:
-            update_execution(
-                execution_id,
-                status="FAILED",
-                error=str(e),
-            )
+            # Prepare the execution failure details.
+            failure_fields = {
+                "status": "FAILED",
+                "error": str(e),
+            }
+            # Preserve invariant results if the execution state is available.
+            if isinstance(state, dict) and "invariants" in state:
+                failure_fields["invariants"] = state["invariants"]
+
+            # Persist the failure details to MongoDB.
+            update_execution(execution_id, **failure_fields)
+
         except Exception as db_error:
             print(f"Failed to persist checkout failure: {db_error}")
 
@@ -260,7 +296,12 @@ def execute_checkout(request):
 
 def build_order_result(state, tracking_id):
     if not tracking_id:
+        # INV-08 — Non-empty Tracking ID - False
+        record_invariant(state, "INV-08", False)
         raise ValueError("Missing tracking ID")
+
+    # INV-08 — Non-empty Tracking ID - True
+    record_invariant(state, "INV-08", True)
 
     if not state["total_validated"]:
         raise ValueError("Order total not validated")

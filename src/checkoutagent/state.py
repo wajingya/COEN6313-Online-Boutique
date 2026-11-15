@@ -40,6 +40,7 @@ def calculate_total(items: list, shipping_cost: dict) -> dict:
 def create_execution_state() -> dict:
     return {
         "status": "STARTED",
+        "invariants": {},
         "items": [],
         "shipping_cost": None,
         "total": None,
@@ -63,6 +64,16 @@ def create_execution_state() -> dict:
     }
 
 
+def record_invariant(state: dict, invariant_id: str, passed: bool) -> None:
+    """
+    Record an invariant check result in the execution state.
+    """
+    if not isinstance(passed, bool):
+        raise TypeError("Invariant result must be a boolean")
+
+    state["invariants"][invariant_id] = passed
+
+
 def validate_and_set_total(state: dict) -> dict:
     if not state["items"]:
         raise ValueError("No validated order items")
@@ -70,14 +81,22 @@ def validate_and_set_total(state: dict) -> dict:
     if state["shipping_cost"] is None:
         raise ValueError("Shipping cost is missing")
 
-    total = calculate_total(
-        items=state["items"],
-        shipping_cost=state["shipping_cost"],
-    )
+
+    try:
+        total = calculate_total(
+            items=state["items"],
+            shipping_cost=state["shipping_cost"],
+        )
+    except (ValueError, TypeError, KeyError):
+        # INV-05 — Total Calculation Validation - False
+        record_invariant(state, "INV-05", False)
+        raise
 
     state["total"] = total
     state["total_validated"] = True
     state["checkpoints"]["TOTAL_CALCULATED"] = True
+    # INV-05 — Total Calculation Validation - True
+    record_invariant(state, "INV-05", True)
 
     return total
 
@@ -131,6 +150,8 @@ def build_validated_order_state(state: dict) -> dict:
         ]
 
         if len(converted) != 1:
+            # INV-04 — Product Currency Consistency - False
+            record_invariant(state, "INV-04", False)
             raise ValueError(f"Missing price conversion: {product_id}")
 
         validated_items.append({
@@ -139,6 +160,8 @@ def build_validated_order_state(state: dict) -> dict:
             "cost": converted[0],
         })
 
+    # INV-04 — Product Currency Consistency - True
+    record_invariant(state, "INV-04", True)
     state["items"] = validated_items
     state["checkpoints"]["PRODUCTS_RETRIEVED"] = True
     state["checkpoints"]["PRODUCT_PRICES_CONVERTED"] = True
