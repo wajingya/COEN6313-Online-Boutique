@@ -150,9 +150,9 @@ Python validation logic will enforce required execution constraints and prevent 
 
 | Recorded Data | Description | Stored Results |
 |---|---|---|
-| Execution State & Checkpoints | Track execution progress and the existing 11 checkpoints. | `STARTED` / `COMPLETED` / `FAILED`, checkpoint status |
-| Invariant Checking | Validate selected checkout business constraints. | `PASSED` / `VIOLATED` |
-| DU-pair Coverage | Track selected variable Definition–Use pairs across the workflow. | `COVERED` / `NOT_COVERED` |
+| Execution State & Checkpoints | Track execution status and 11 workflow checkpoints. | `STARTED` / `COMPLETED` / `FAILED`, Boolean checkpoint flags |
+| Invariant Checking | Validate 8 business invariants. | `True` / `False` / Not Evaluated |
+| DU-pair Coverage | Track 7 predefined Definition–Use pairs. | Array of covered DU IDs (`DU-01`–`DU-07`) |
 
 **Work Package Relationships**
 
@@ -207,6 +207,8 @@ Python validation logic will enforce required execution constraints and prevent 
 
 **Implementation:** Use a shared Kubernetes Service to distribute checkout requests between v1 and v2. Adjust replica ratios to approximate the required canary stages, and record actual traffic distribution.
 
+Replica ratios represent the target traffic distribution. Actual request distribution will be measured during testing because Kubernetes Service routing does not guarantee exact per-request percentages.
+
 **Subtasks:**
 
 - [x] Verify manual routing between Checkout v1 and Checkout v2 using the Kubernetes Service Selector.
@@ -230,27 +232,41 @@ Python validation logic will enforce required execution constraints and prevent 
 
 **Testing Architecture**
 ```text
-             Python Test Runner
-                     |
-             Send PlaceOrderRequest
-                     |
-             +-------+-------+
-             |               |
-             v               v
-       Checkout v1      Checkout v2
-             |               |
-             v               v
-       gRPC Response     gRPC Response
-             |               |
-             +-------+-------+
-                     |
-                     v
-              Record Results
-                     |
-          +----------+----------+----------+
-          |          |          |          |
-          v          v          v          v
-     Availability  Latency  Correctness  Cost
+Online Boutique Load Generator (Locust)
+                 |
+                 v
+          Online Boutique Frontend
+                 |
+                 v
+          Canary Traffic Routing
+                 |
+          +------+------+
+          |             |
+          v             v
+     Checkout v1   Checkout v2
+          |             |
+          |             +------> MongoDB
+          |                      WP1 / WP2 / WP3
+          |                           |
+          +-------------+-------------+
+                        |
+                        v
+             Metrics & Evaluation
+                        |
+           +------------+------------+
+           |            |            |
+           v            v            v
+      Availability   Latency    Correctness
+           |            |       & Consistency
+           +------------+------------+
+                        |
+                        v
+              Canary Decision
+
+Cloud Billing + Vertex AI Usage
+                 |
+                 v
+           Cost Evaluation
 ```
 
 **Evaluation Metrics and Criteria**
@@ -281,6 +297,8 @@ Python validation logic will enforce required execution constraints and prevent 
 - [ ] Compare v1/v2 results and document Promotion/Rollback decisions.
 - [ ] Record monitoring results and dashboard screenshots.
 - [ ] Verify that sensitive credentials are not exposed in source code or GitHub.
+- [ ] Implement version-aware request metrics instrumentation for Checkout v1 and v2.
+- [ ] Generate and validate request count, gRPC error, timeout, and response latency metrics locally.
 
 ### 4.7 Task 7 — Extra Feature: GitHub Actions CI
 
@@ -290,12 +308,12 @@ Python validation logic will enforce required execution constraints and prevent 
 
 **Subtasks:**
 
-- [ ] Create `.github/workflows/checkoutagent-ci.yml`.
-- [ ] Configure GitHub Actions to trigger on GitHub Push and Pull Request.
-- [ ] Configure the Python environment and install test dependencies.
-- [ ] Execute selected automated Unit Tests without requiring live GCP services.
-- [ ] Verify successful and failed CI runs.
-- [ ] Record GitHub Actions execution evidence.
+- [x] Create `.github/workflows/checkoutagent-ci.yml`.
+- [x] Configure GitHub Actions to trigger on GitHub Push and Pull Request.
+- [x] Configure the Python environment and install test dependencies.
+- [x] Execute automated Unit / Mock Tests without requiring live GCP services.
+- [x] Verify a successful GitHub Actions CI run.
+- [x] Record GitHub Actions execution evidence.
 
 **Scope:** Automated Continuous Deployment is not included. Docker images will continue to be deployed manually to GKE.
 
