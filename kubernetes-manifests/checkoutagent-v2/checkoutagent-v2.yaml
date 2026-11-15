@@ -22,6 +22,13 @@ spec:
           ports:
             - containerPort: 5050
           env:
+            - name: GOOGLE_CLOUD_PROJECT
+              value: "coen6313-onlineboutique-2026"
+            - name: MONGODB_URI
+              valueFrom:
+                secretKeyRef:
+                  name: checkoutagent-mongodb
+                  key: MONGODB_URI
             - name: CART_SERVICE_ADDR
               value: "cartservice:7070"
             - name: PRODUCT_CATALOG_SERVICE_ADDR
