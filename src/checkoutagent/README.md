@@ -242,84 +242,224 @@ Python Final Validation
 
 Checkpoints are updated by Python after validating tool execution results. A `false` value means the checkpoint has not been confirmed successful.
 
-# Demo Runbook
-## Step 1 - Connect and Confirm the GKE Cluster
 
-Retrieve GKE cluster credentials and configure the local `kubectl` connection.
-```text
+# Demo Runbook
+
+## Step 1 — Connect to the GKE Cluster
+
+Retrieve the cluster credentials:
+
+```bash
 gcloud container clusters get-credentials online-boutique-cluster \
   --region=us-central1 \
-  --project=coen6313-onlineboutique
+  --project=coen6313-onlineboutique-2026
 ```
 
-Display the currently selected Kubernetes context.
-```text
+Verify the Kubernetes context and cluster:
+
+```bash
 kubectl config current-context
-```
-
-List the cluster nodes and check their status.
-```text
 kubectl get nodes
 ```
 
-Expected: The context references online-boutique-cluster; nodes are Ready.
+## Step 2 — Enable Vertex AI API
 
-## Step 2 - Check the status of v1 and v2
+Enable Vertex AI before starting Checkout Agent v2:
 
-List the Checkout v1 and v2 deployments and check their status.
-```text
-kubectl get deployments checkoutservice checkoutagent-v2
+```bash
+gcloud services enable aiplatform.googleapis.com \
+  --project=coen6313-onlineboutique-2026
 ```
 
-List Checkout v1 Pods and check their status.
-```text
-kubectl get pods -l app=checkoutservice
+Verify that the API is enabled:
+
+```bash
+gcloud services list \
+  --enabled \
+  --project=coen6313-onlineboutique-2026 \
+  --filter="config.name=aiplatform.googleapis.com"
 ```
 
-List Checkout v2 Pods and check their status.
-```text
+Expected: `aiplatform.googleapis.com` appears in the results.
+
+## Step 3 — Start Online Boutique Microservices
+
+Restore the original microservices, including Checkout Service v1 and Checkout Agent v2.
+
+```bash
+kubectl scale deployment --all --replicas=1
+```
+
+Keep the Load Generator disabled to avoid unnecessary automated Checkout requests and Gemini API costs:
+
+```bash
+kubectl scale deployment loadgenerator --replicas=0
+```
+
+Verify the deployments:
+
+```bash
+kubectl get deployments
+kubectl get pods
+```
+
+Expected: Application deployments show `1/1 Running`, while `loadgenerator` remains at `0/0`.
+
+**Note:** This assumes the deployments already exist and were previously scaled to zero. It does not create missing deployments or restore their original replica counts if they were not one.
+
+## Step 4 — Verify Checkout Agent v2
+
+Check the Checkout v2 Deployment:
+
+```bash
+kubectl rollout status deployment/checkoutagent-v2
 kubectl get pods -l app=checkoutagent-v2
 ```
 
-Expected: Both deployments have ready replicas; v2 shows 1/1 Running and exposes port 5050.
+Verify the deployed Docker Image:
 
-## Step 3 - Check the currently active checkout version
+```bash
+kubectl get deployment checkoutagent-v2 \
+  -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'
+```
+
+Expected Image:
 
 ```text
+us-central1-docker.pkg.dev/coen6313-onlineboutique-2026/checkoutagent-repo/checkoutagent-v2:v4
+```
+
+## Step 5 — Switch Checkout Traffic
+
+Check the current Service Selector:
+
+```bash
 kubectl get service checkoutservice \
   -o jsonpath='{.spec.selector}{"\n"}'
 ```
 
-- {"app":"checkoutservice"} → v1
-- {"app":"checkoutagent-v2"} → v2
+Switch to Checkout v2:
 
-## Step 4 - Switch checkout traffic
-
-Switch to v1:
-```text
-kubectl patch service checkoutservice \
-  -p '{"spec":{"selector":{"app":"checkoutagent-v1"}}}'
-```
-
-Switch to v2:
-```text
+```bash
 kubectl patch service checkoutservice \
   -p '{"spec":{"selector":{"app":"checkoutagent-v2"}}}'
 ```
 
-Verify the current Endpoint
-```text
+Switch back to Checkout v1:
+
+```bash
+kubectl patch service checkoutservice \
+  -p '{"spec":{"selector":{"app":"checkoutservice"}}}'
+```
+
+Verify the selected backend:
+
+```bash
 kubectl get endpointslice \
   -l kubernetes.io/service-name=checkoutservice \
   -o wide
-```
 
-```text
 kubectl get pods -l app=checkoutagent-v2 -o wide
 ```
 
-## Step 5 - Open the Online Boutique frontend
-```text
+When v2 is selected, the Checkout Service Endpoint should correspond to the v2 Pod.
+
+## Step 6 — Open the Online Boutique Frontend
+
+Find the frontend's external IP:
+
+```bash
 kubectl get services frontend frontend-external
 ```
+
+Open the external IP in a browser and perform a Checkout test.
+
+Expected:
+
+- Order confirmation page appears.
+- Order ID is generated.
+- Shipping Tracking ID is returned.
+- Checkout Agent v2 successfully processes the order.
+
+Only submit one test order at a time. Avoid unnecessary Gemini API usage.
+
+## Step 7 — Inspect Checkout Agent v2 Logs
+
+```bash
+kubectl logs deployment/checkoutagent-v2 \
+  --tail=100 \
+  --timestamps
+```
+
+For live debugging:
+
+```bash
+kubectl logs -f deployment/checkoutagent-v2 \
+  --timestamps
+```
+
+If Python output is buffered, the Deployment can be configured with `PYTHONUNBUFFERED=1`. This configuration was already applied during the current deployment.
+
+## Step 8 — Stop All Microservices
+
+Restore the Checkout Service Selector to v1 before shutting down:
+
+```bash
+kubectl patch service checkoutservice \
+  -p '{"spec":{"selector":{"app":"checkoutservice"}}}'
+```
+
+Stop all deployments without deleting them:
+
+```bash
+kubectl scale deployment --all --replicas=0
+```
+
+Verify:
+
+```bash
+kubectl get deployments
+kubectl get pods
+```
+
+Expected: All deployments show `0/0`, and no application Pods remain.
+
+## Step 9 — Disable Vertex AI API
+
+Disable Vertex AI to prevent further model calls through this project's API:
+
+```bash
+gcloud services disable aiplatform.googleapis.com \
+  --project=coen6313-onlineboutique-2026
+```
+
+Verify:
+
+```bash
+gcloud services list \
+  --enabled \
+  --project=coen6313-onlineboutique-2026 \
+  --filter="config.name=aiplatform.googleapis.com"
+```
+
+Expected:
+
+```text
+Listed 0 items.
+```
+
+## Step 10 — Close Local Connections
+
+Stop any running `kubectl port-forward` or `kubectl logs -f` commands using `Ctrl+C`.
+
+Do not delete the GKE Cluster or Artifact Registry Repository.
+
+### Important Cost Notes
+
+- The Load Generator should remain disabled during manual testing.
+- Vertex AI must be enabled before Gemini-based Checkout testing and disabled after testing.
+- Scaling Kubernetes deployments to zero stops their application Pods but does not delete the Cluster.
+- A retained GKE Autopilot Cluster and other Google Cloud resources may still incur charges.
+- Disabling Vertex AI prevents new calls through that API but does not cancel previously incurred charges.
+- Existing IAM permissions and Docker Images are preserved for future deployments.
 
