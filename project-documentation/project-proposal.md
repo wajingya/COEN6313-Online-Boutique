@@ -138,32 +138,47 @@ Python validation logic will enforce required execution constraints and prevent 
 - [x] Integrate Payment and Shipping operations.
 - [x] Implement basic error handling and payment safeguards.
 - [x] Run local Unit Tests and gRPC Integration Tests.
-- [ ] Integrate Cart Clearing and Email Confirmation into the completed checkout workflow.
-- [ ] Reverify the complete checkout workflow after the remaining changes.
+- [x] Integrate Cart Clearing and Email Confirmation into the completed checkout workflow.
+- [x] Reverify the complete checkout workflow after the remaining changes.
 
 
 ### 4.3 Task 3 — MongoDB Integration and Validation Records
 
 **Selected Technologies:** MongoDB, PyMongo, Python.
 
-**Implementation:** Replace the existing manually defined checkpoint results with workflow invariant validation and DU-pair coverage tracking. Use MongoDB to persist execution status and validation results without storing complete raw execution logs.
+**Implementation:** Preserve the existing 11 workflow checkpoints and use MongoDB to persist three types of execution evidence.
+
+| Recorded Data | Description | Stored Results |
+|---|---|---|
+| Execution State & Checkpoints | Track execution progress and the existing 11 checkpoints. | `STARTED` / `COMPLETED` / `FAILED`, checkpoint status |
+| Invariant Checking | Validate selected checkout business constraints. | `PASSED` / `VIOLATED` |
+| DU-pair Coverage | Track selected variable Definition–Use pairs across the workflow. | `COVERED` / `NOT_COVERED` |
+
+**Work Package Relationships**
+
+| Work Package | Key Question | Output |
+|---|---|---|
+| WP1 — Execution State Persistence | How far did the checkout execution progress? | MongoDB Execution Record |
+| WP2 — Invariant Checking | Was the checkout executed correctly? | Invariant Results |
+| WP3 — DU-pair Instrumentation | Were the selected data flows exercised? | Covered DU-pair IDs |
+
+**MongoDB Configuration**
+
+- Database: `checkout_agent`
+- Collection: `executions`
+- Each execution is identified by a unique `execution_id`.
+- Sensitive payment information will not be stored.
 
 **Subtasks:**
 
-- [ ] Define a minimal set of Workflow Invariants for checkout correctness and operation ordering.
-- [ ] Define selected Definition–Use (DU) Pairs for critical checkout data flows.
-- [ ] Implement Invariant Checking and record Passed/Violated results.
-- [ ] Implement DU-pair Coverage Tracking and record Covered/Not Covered results.
-- [ ] Replace the existing checkpoint-based status tracking with the new validation results.
-- [ ] Define the MongoDB `agent_states` collection schema.
-- [ ] Configure MongoDB and implement Python database connectivity.
-- [ ] Generate an internal Execution ID for each checkout request.
-- [ ] Store Execution Status, Invariant Results, and DU Coverage Results.
-- [ ] Verify MongoDB record creation, retrieval, and updates.
-- [ ] Document the existing checkout-related Protobuf data structures and the new MongoDB schema.
-- [ ] Integrate MongoDB connectivity into the GKE deployment.
-
-**Note:** DU-pair coverage measures whether selected data flows are exercised; invariant checking evaluates specified correctness constraints. Sensitive payment information will not be persisted.
+- [ ] Preserve the existing 11 workflow checkpoints.
+- [ ] Define the MongoDB execution record schema.
+- [ ] Implement MongoDB connectivity and execution state persistence.
+- [ ] Define and implement selected workflow invariants.
+- [ ] Identify and instrument selected DU-pairs.
+- [ ] Store checkpoint, invariant, and coverage results.
+- [ ] Verify MongoDB record creation and updates.
+- [ ] Integrate MongoDB into the GKE deployment.
 
 
 ### 4.4 Task 4 — Docker, Artifact Registry and GKE Deployment
@@ -238,6 +253,19 @@ Python validation logic will enforce required execution constraints and prevent 
      Availability  Latency  Correctness  Cost
 ```
 
+**Evaluation Metrics and Criteria**
+
+| Metric | Measurement | Evaluation Criteria |
+|---|---|---|
+| Availability | Request error rate, including non-OK gRPC responses and timeouts. | Error rate ≤ 5% |
+| Latency | 95th percentile (p95) response time of v2 compared with v1. | v2 p95 ≤ 2 × v1 p95 |
+| Correctness & Data Consistency | Percentage of responses satisfying expected checkout results and business invariants. | Correctness ≥ 95% |
+| Cost | Cost per request, including Gemini token usage, compared with v1 and the budget. | Within the predefined cost budget |
+
+**Canary Decision Rule:** Promote v2 when all predefined criteria are satisfied. Otherwise, roll back traffic to v1.
+
+**Note:** The thresholds are preliminary and will be finalized after pilot testing.
+
 **Subtasks:**
 
 - [x] Configure the initial GCP Billing Budget and Alert Thresholds.
@@ -272,3 +300,63 @@ Python validation logic will enforce required execution constraints and prevent 
 **Scope:** Automated Continuous Deployment is not included. Docker images will continue to be deployed manually to GKE.
 
 ---
+
+## 5. Workload Design
+
+Three representative Checkout test cases will be used to evaluate Checkout v1 and Checkout Agent v2 under comparable workloads.
+
+### 5.1 Test Cases
+
+| Test Case | Cart Configuration | Currency | Evaluation Focus |
+|---|---|---|---|
+| TC01 — Basic Checkout | One product × 1 | USD | Basic checkout functionality |
+| TC02 — Quantity Checkout | One product × 3 | CAD | Quantity handling and currency conversion |
+| TC03 — Multiple-Item Checkout | Three different products × 1 each | CAD | Multi-item total calculation and shipping |
+
+All test cases will use valid test payment information, fixed shipping addresses, and known product IDs.
+
+Equivalent but isolated cart data will be prepared for v1 and v2 to ensure fair comparisons.
+
+### 5.2 Canary Workload
+
+| Stage | Checkout v1 | Checkout v2 |
+|---|---:|---:|
+| Stage 1 | 90% | 10% |
+| Stage 2 | 75% | 25% |
+| Stage 3 | 50% | 50% |
+| Stage 4 — Full Promotion | 0% | 100% |
+
+**Proposed Workload:** 6 requests/minute, 5 minutes per stage.
+
+The same request rate and test case distribution will be maintained across stages. Actual traffic distribution will be recorded.
+
+A small pilot test will be conducted before the full experiment to verify the workload configuration and estimate Gemini usage costs.
+
+### 5.3 Experimental Workflow
+
+```text
+Prepare Test Cases (TC01–TC03)
+              |
+              v
+      Python Test Runner
+              |
+              v
+    Canary Traffic Routing
+              |
+       +------+------+
+       |             |
+       v             v
+  Checkout v1   Checkout v2
+       |             |
+       +------+------+
+              |
+              v
+       Record Results
+              |
+              v
+ Availability / Latency
+  Correctness / Cost
+              |
+              v
+    Promotion or Rollback
+```
