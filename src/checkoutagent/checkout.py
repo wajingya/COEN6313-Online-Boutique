@@ -2,7 +2,8 @@ from agent import run_decision_loop
 from state import build_validated_order_state, record_invariant, record_du
 from tools import charge_payment, ship_order, empty_cart, send_confirmation
 
-from database import create_execution, update_execution
+from database import create_execution, update_execution, get_execution
+from evaluation.checkout_evaluator import evaluate_execution
 
 import uuid
 from genproto import demo_pb2
@@ -347,7 +348,14 @@ def execute_checkout(request):
             print(f"Failed to persist EMAIL_SENT checkpoint: {db_error}")
 
 
-    return demo_pb2.PlaceOrderResponse(order=order)
+    # Construct the original gRPC response.
+    response = demo_pb2.PlaceOrderResponse(order=order)
+
+    # Evaluate the completed checkout independently.
+    run_checkout_evaluation(execution_id, request, response)
+
+    # Return the original response without changing the gRPC API.
+    return response
 
 
 def build_expected_order_snapshot(state, currency):
@@ -413,3 +421,29 @@ def build_order_result(state, tracking_id):
         shipping_address=demo_pb2.Address(**state["address"]),
         items=order_items,
     )
+
+
+def run_checkout_evaluation(execution_id, request, response):
+    """Evaluate a completed checkout without affecting its gRPC response."""
+
+    try:
+        # Retrieve the MongoDB record for the current execution.
+        record = get_execution(execution_id)
+
+        if record is None:
+            print(f"Evaluation skipped: execution {execution_id} not found")
+            return
+
+        # Evaluate correctness, data consistency, and DU-pair coverage.
+        evaluation = evaluate_execution(
+            record,
+            response=response,
+            request=request,
+        )
+
+        # Temporarily log the result for later metrics integration.
+        print(f"Checkout evaluation: {evaluation}")
+
+    except Exception as evaluation_error:
+        # Evaluation failures must not affect the checkout workflow.
+        print(f"Checkout evaluation failed: {evaluation_error}")
