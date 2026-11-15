@@ -1,0 +1,49 @@
+
+name: Checkout Agent v2 CI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "src/checkoutagent/**"
+      - "pytest.ini"
+      - ".github/workflows/checkoutagent-ci.yml"
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "src/checkoutagent/**"
+      - "pytest.ini"
+      - ".github/workflows/checkoutagent-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  checkoutagent-tests:
+    name: Python Unit and Mock Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: src/checkoutagent/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r src/checkoutagent/requirements.txt
+          python -m pip install pytest
+
+      - name: Run Checkout Agent unit and mock tests
+        run: |
+          python -m pytest src/checkoutagent/tests/ -m "not integration" -v
