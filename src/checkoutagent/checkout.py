@@ -2,9 +2,39 @@ from agent import run_decision_loop
 from state import build_validated_order_state
 from tools import charge_payment, ship_order, empty_cart, send_confirmation
 
+from database import create_execution, update_execution
+
 import uuid
 from genproto import demo_pb2
 
+
+# Required checkpoints for successful checkout completion.
+REQUIRED_CHECKPOINTS = [
+    "CART_RETRIEVED",
+    "PRODUCTS_RETRIEVED",
+    "PRODUCT_PRICES_CONVERTED",
+    "SHIPPING_QUOTED",
+    "SHIPPING_COST_CONVERTED",
+    "TOTAL_CALCULATED",
+    "PAYMENT_CONFIRMED",
+    "SHIPMENT_CONFIRMED",
+    "ORDER_RESULT_VALID",
+]
+
+
+def normalize_items(items):
+    """
+    Normalize item lists into product ID-to-quantity mappings
+    for order-independent comparison.
+    """
+    result = {}
+    for item in items:
+        product_id = item["product_id"]
+        quantity = item["quantity"]
+        if not isinstance(quantity, int) or quantity <= 0:
+            raise ValueError("Invalid quantity")
+        result[product_id] = result.get(product_id, 0) + quantity
+    return result
 
 def execute_checkout(request):
     """
@@ -16,157 +46,214 @@ def execute_checkout(request):
     Returns:
         demo_pb2.PlaceOrderResponse
     """
-    # TODO [MongoDB]: Create an execution record.
-    # Database: checkout_agent
-    # Collection: executions
-    # Initial status: STARTED
-    # Initialize all 11 checkpoints to False.
     # 1. Read original gRPC request
     user_id = request.user_id
     currency = request.user_currency
 
-    address = {
-        "street_address": request.address.street_address,
-        "city": request.address.city,
-        "state": request.address.state,
-        "country": request.address.country,
-        "zip_code": request.address.zip_code,
-    }
+    # [MongoDB]: Create a MongoDB execution record with STARTED status.
+    execution_id = create_execution(user_id)
 
-    # 2. Run Gemini with read-only tools
-    result = run_decision_loop(
-        user_id=user_id,
-        currency=currency,
-        address=address,
-        max_iterations=10,
-    )
+    # [MongoDB]: Capture failures during the required checkout workflow.
+    try:
 
-    # 3. Build validated order state
-    state = build_validated_order_state(
-        result["execution_state"]
-    )
+        address = {
+            "street_address": request.address.street_address,
+            "city": request.address.city,
+            "state": request.address.state,
+            "country": request.address.country,
+            "zip_code": request.address.zip_code,
+        }
 
-    # TODO [MongoDB]: Persist validated checkpoints.
-    # CART_RETRIEVED, PRODUCTS_RETRIEVED,
-    # PRODUCT_PRICES_CONVERTED, SHIPPING_QUOTED,
-    # SHIPPING_COST_CONVERTED, TOTAL_CALCULATED.
+        # 2. Run Gemini with read-only tools
+        result = run_decision_loop(
+            user_id=user_id,
+            currency=currency,
+            address=address,
+            max_iterations=10,
+        )
+
+        # 3. Build validated order state
+        state = build_validated_order_state(
+            result["execution_state"]
+        )
+
+        # Validate tool arguments against the original request
+        records = state["tool_results"]
+
+        # Ensure that exactly one get_cart call was executed.
+        cart_records = [
+            r for r in records if r["tool"] == "get_cart"
+        ]
+
+        if len(cart_records) != 1:
+            raise ValueError("Invalid cart retrieval")
+
+        # Verify that the cart belongs to the requesting user.
+        if cart_records[0]["arguments"]["user_id"] != user_id:
+            raise ValueError("Cart user ID mismatch")
+
+        cart_items = cart_records[0]["result"]["items"]
+
+        # Ensure that exactly one shipping quote was requested.
+        quote_records = [
+            r for r in records if r["tool"] == "get_shipping_quote"
+        ]
+
+        if len(quote_records) != 1:
+            raise ValueError("Invalid shipping quote")
+
+        quote_args = quote_records[0]["arguments"]
+
+        # Verify that the shipping address matches the original request.
+        if quote_args["address"] != address:
+            raise ValueError("Shipping address mismatch")
+
+        # Verify that the shipping items match the original cart items.
+        if normalize_items(quote_args["items"]) != normalize_items(cart_items):
+            raise ValueError("Shipping items mismatch")
+
+        # 4. Verify total calculation
+        if not state["total_validated"]:
+            raise RuntimeError("Order total validation failed")
+
+        # [MongoDB]: Persist the first six validated checkpoints.
+        update_execution(
+            execution_id,
+            checkpoints=state["checkpoints"],
+        )
+
+        # 4. Payment preparation
+        # Only use the total calculated by Python.
+        payment_amount = state["total"]
+
+        if not state["total_validated"]:
+            raise RuntimeError("Payment amount is not validated")
+
+        # Do not take payment details from Gemini.
+        credit_card = {
+            "credit_card_number": request.credit_card.credit_card_number,
+            "credit_card_cvv": request.credit_card.credit_card_cvv,
+            "credit_card_expiration_year": request.credit_card.credit_card_expiration_year,
+            "credit_card_expiration_month": request.credit_card.credit_card_expiration_month,
+        }
+
+        # 5. Simulated Payment
+        if state["payment_attempted"]:
+            raise RuntimeError("Duplicate payment attempt")
+
+        state["payment_attempted"] = True
+
+        payment_result = charge_payment(
+            amount=payment_amount,
+            credit_card=credit_card,
+        )
+
+        state["payment_confirmed"] = True
+        state["transaction_id"] = payment_result["transaction_id"]
+        state["checkpoints"]["PAYMENT_CONFIRMED"] = True
+
+        # [MongoDB]: Persist the PAYMENT_CONFIRMED checkpoint.
+        update_execution(
+            execution_id,
+            checkpoints=state["checkpoints"],
+        )
+
+        # 6. Simulated Shipping
+        shipping_result = ship_order(
+            address=address,
+            items=[
+                {
+                    "product_id": item["product_id"],
+                    "quantity": item["quantity"],
+                }
+                for item in state["items"]
+            ],
+        )
+
+        state["checkpoints"]["SHIPMENT_CONFIRMED"] = True
+
+        # [MongoDB]: Persist the SHIPMENT_CONFIRMED checkpoint.
+        update_execution(
+            execution_id,
+            checkpoints=state["checkpoints"],
+        )
+
+        # 7. Build OrderResult
+        order = build_order_result(
+            state,
+            shipping_result["tracking_id"],
+        )
+
+        state["checkpoints"]["ORDER_RESULT_VALID"] = True
+
+        # [MongoDB]: Persist the ORDER_RESULT_VALID checkpoint.
+        update_execution(
+            execution_id,
+            checkpoints=state["checkpoints"],
+        )
+
+        # [MongoDB]: Verify all required checkpoints before completion.
+        if not all(state["checkpoints"].get(name, False) for name in REQUIRED_CHECKPOINTS):
+            raise RuntimeError("Required checkout checkpoints are incomplete")
+
+        # [MongoDB]: Mark the checkout execution as COMPLETED.
+        update_execution(
+            execution_id,
+            status="COMPLETED",
+        )
+    except Exception as e:
+        # [MongoDB]: Attempt to persist the FAILED status.
+        try:
+            update_execution(
+                execution_id,
+                status="FAILED",
+                error=str(e),
+            )
+        except Exception as db_error:
+            print(f"Failed to persist checkout failure: {db_error}")
+
+        # Preserve the original checkout exception.
+        raise
 
 
-    # Validate tool arguments against the original request
-    records = state["tool_results"]
+    # 8. Clear cart after successful checkout (non-blocking).
+    try:
+        empty_cart(user_id)
+    except Exception as e:
+        print(f"Cart clearing failed: {e}")
+    else:
+        state["checkpoints"]["CART_CLEARED"] = True
 
-    cart_records = [
-        r for r in records if r["tool"] == "get_cart"
-    ]
+        # [MongoDB]: Persist the CART_CLEARED checkpoint.
+        try:
+            update_execution(
+                execution_id,
+                checkpoints=state["checkpoints"],
+            )
+        except Exception as db_error:
+            print(f"Failed to persist CART_CLEARED checkpoint: {db_error}")
 
-    if len(cart_records) != 1:
-        raise ValueError("Invalid cart retrieval")
 
-    if cart_records[0]["arguments"]["user_id"] != user_id:
-        raise ValueError("Cart user ID mismatch")
+    # 9. Send order confirmation email (non-blocking).
+    try:
+        send_confirmation(
+            email=request.email,
+            order=order,
+        )
+    except Exception as e:
+        print(f"Email confirmation failed: {e}")
+    else:
+        state["checkpoints"]["EMAIL_SENT"] = True
 
-    cart_items = cart_records[0]["result"]["items"]
+        # [MongoDB]: Persist the EMAIL_SENT checkpoint.
+        try:
+            update_execution(
+                execution_id,
+                checkpoints=state["checkpoints"],
+            )
+        except Exception as db_error:
+            print(f"Failed to persist EMAIL_SENT checkpoint: {db_error}")
 
-    quote_records = [
-        r for r in records if r["tool"] == "get_shipping_quote"
-    ]
-
-    if len(quote_records) != 1:
-        raise ValueError("Invalid shipping quote")
-
-    quote_args = quote_records[0]["arguments"]
-
-    if quote_args["address"] != address:
-        raise ValueError("Shipping address mismatch")
-
-    def normalize_items(items):
-        result = {}
-        for item in items:
-            product_id = item["product_id"]
-            quantity = item["quantity"]
-            if not isinstance(quantity, int) or quantity <= 0:
-                raise ValueError("Invalid quantity")
-            result[product_id] = result.get(product_id, 0) + quantity
-        return result
-
-    if normalize_items(quote_args["items"]) != normalize_items(cart_items):
-        raise ValueError("Shipping items mismatch")
-
-    # 4. Verify total calculation
-    if not state["total_validated"]:
-        raise RuntimeError("Order total validation failed")
-
-    # TODO: Verify trusted cart, address and conversion data
-
-    # 4. Payment preparation
-    # Only use the total calculated by Python.
-    payment_amount = state["total"]
-
-    if not state["total_validated"]:
-        raise RuntimeError("Payment amount is not validated")
-
-    # Do not take payment details from Gemini.
-    credit_card = {
-        "credit_card_number": request.credit_card.credit_card_number,
-        "credit_card_cvv": request.credit_card.credit_card_cvv,
-        "credit_card_expiration_year": request.credit_card.credit_card_expiration_year,
-        "credit_card_expiration_month": request.credit_card.credit_card_expiration_month,
-    }
-
-    # 5. Simulated Payment
-    if state["payment_attempted"]:
-        raise RuntimeError("Duplicate payment attempt")
-
-    state["payment_attempted"] = True
-
-    payment_result = charge_payment(
-        amount=payment_amount,
-        credit_card=credit_card,
-    )
-
-    state["payment_confirmed"] = True
-    state["transaction_id"] = payment_result["transaction_id"]
-    state["checkpoints"]["PAYMENT_CONFIRMED"] = True
-
-    # 6. Simulated Shipping
-    shipping_result = ship_order(
-        address=address,
-        items=[
-            {
-                "product_id": item["product_id"],
-                "quantity": item["quantity"],
-            }
-            for item in state["items"]
-        ],
-    )
-
-    state["checkpoints"]["SHIPMENT_CONFIRMED"] = True
-
-    # 7. Build OrderResult
-    order = build_order_result(
-        state,
-        shipping_result["tracking_id"],
-    )
-
-    state["checkpoints"]["ORDER_RESULT_VALID"] = True
-
-    # 8. Clear cart after successful checkout
-    empty_cart(user_id)
-
-    state["checkpoints"]["CART_CLEARED"] = True
-
-    # 9. Send order confirmation email
-    send_confirmation(
-        email=request.email,
-        order=order,
-    )
-
-    state["checkpoints"]["EMAIL_SENT"] = True
-
-    # TODO [MongoDB]: Persist payment, shipping and order checkpoints.
-    # PAYMENT_CONFIRMED, SHIPMENT_CONFIRMED, ORDER_RESULT_VALID.
-    # Update execution status to COMPLETED only after
-    # all 9 required checkpoints have passed.
 
     return demo_pb2.PlaceOrderResponse(order=order)
 
@@ -198,14 +285,3 @@ def build_order_result(state, tracking_id):
         shipping_address=demo_pb2.Address(**state["address"]),
         items=order_items,
     )
-
-    # TODO [MongoDB]: Persist non-blocking checkpoints:
-    # CART_CLEARED and EMAIL_SENT.
-
-    # TODO [MongoDB]: Update execution status to FAILED
-    # when a required operation or validation fails.
-
-    # TODO [MongoDB]: Implement database.py using PyMongo.
-    # Store execution_id, status and checkpoints.
-    # Do not store credit card numbers or CVV.
-
