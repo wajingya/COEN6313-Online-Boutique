@@ -26,6 +26,7 @@ spec:
     metadata:
       labels:
         app: checkoutservice
+        checkout-route: shared
     spec:
       serviceAccountName: checkoutservice
       securityContext:
@@ -83,7 +84,7 @@ metadata:
 spec:
   type: ClusterIP
   selector:
-    app: checkoutservice
+    checkout-route: shared
   ports:
   - name: grpc
     port: 5050

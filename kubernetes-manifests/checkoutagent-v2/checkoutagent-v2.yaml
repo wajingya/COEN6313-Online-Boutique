@@ -13,6 +13,7 @@ spec:
     metadata:
       labels:
         app: checkoutagent-v2
+        checkout-route: shared
     spec:
       serviceAccountName: checkoutagent-v2
       containers:
