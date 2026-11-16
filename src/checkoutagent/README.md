@@ -55,6 +55,56 @@ The implementation follows the six-stage workflow illustrated in **Figure 2 — 
 ![Figure 2 — Checkout Agent v2 Internal Workflow](<../../project-documentation/figures/Figure 2 — Checkout Agent v2 Internal Workflow.png>)
 
 
+### 2.3 Canary Traffic Splitting Architecture
+
+Canary Traffic Splitting is implemented using **Kubernetes Pod Labels, Service Selectors, and Deployment Replica Ratios**.
+
+Checkout v1 and Checkout v2 retain independent Deployments, while sharing the same Checkout Service endpoint (`checkoutservice:5050`).
+
+**Traffic Routing Architecture**
+
+```text
+              Online Boutique Frontend
+                         |
+                         v
+               Service: checkoutservice
+               selector: checkout-route=shared
+                         |
+                 +-------+-------+
+                 |               |
+                 v               v
+           Checkout v1      Checkout v2
+           Deployment       Deployment
+                 |               |
+                 v               v
+           Pod Label:       Pod Label:
+           app=checkoutservice
+                            app=checkoutagent-v2
+
+           Both versions:
+           checkout-route=shared
+```
+
+**Implementation:**
+
+1. **Shared Pod Label:** Both Checkout v1 and v2 Pods are assigned `checkout-route: shared`.
+2. **Shared Service Selector:** The original `checkoutservice` Service selects Pods with the shared label, allowing both versions to receive Checkout traffic.
+3. **Independent Deployments:** Each version retains its original `app` label and Deployment Selector for independent scaling.
+4. **Replica-Based Traffic Splitting:** Adjusting the number of v1 and v2 Pod replicas approximates the target Canary traffic distribution.
+
+**Planned Canary Stages**
+
+| Stage | v1 Replicas | v2 Replicas | Target v2 Traffic |
+|---|---:|---:|---:|
+| Stage 1 | 9 | 1 | 10% |
+| Stage 2 | 3 | 1 | 25% |
+| Stage 3 | 1 | 1 | 50% |
+| Full Promotion | 0 | 1 | 100% |
+| Rollback | 1 | 0 | 0% |
+
+**Limitation:** Replica ratios represent target backend proportions, not guaranteed per-request traffic percentages. Kubernetes Service routing and gRPC connection reuse may cause actual traffic distribution to differ from the target. Actual v1/v2 request distribution will be measured during Canary experiments.
+
+
 ## 3. Project Structure
 
 ```text
