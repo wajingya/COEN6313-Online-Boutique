@@ -5,8 +5,8 @@
 **Project Option:** Option B — Google Online Boutique  
 **Development Approach:** Independent Development  
 **Project Proposal:** [Project Proposal](project-proposal.md)  
-**Technical Completion Deadline:** End of Week 9  
-**Final Presentation and Submission:** Week 12
+**Technical Completion Target:** November 21, 2026
+**Final Presentation:** December 3, 2026
 
 ---
 
@@ -20,25 +20,20 @@ The development is organized into eight tasks, with each task divided into imple
 
 ### 1.1 Schedule Overview
 
-| Period | Tasks | Primary Objective |
+| Target Date | Tasks | Primary Objective |
 |---|---|---|
-| **Current Week — Week 6 Catch-up** | **Task 1–4** | Complete planning, deploy Checkout v1, implement Checkout Agent v2 and deploy Checkout v2 to GKE |
-| **Week 7** | **Task 5 + Task 7 (Initial)** | Integrate MongoDB, configure basic CI and monitoring |
-| **Week 8** | **Task 6 + Task 7 (Partial)** | Implement Canary Traffic Splitting, Promotion/Rollback and metric collection |
-| **Week 9** | **Task 7 (Completion)** | Complete canary experiments, evaluation, cost comparison and technical verification |
-| **Week 10** | Exam Preparation | Reserve time for examination preparation |
-| **Week 11** | **Task 8** | Prepare IEEE Report, Presentation and Backup Demo |
-| **Week 12** | Final Submission | Final Presentation, Live Demo and project submission |
-
-**Technical Completion Target:** All mandatory implementation and experiments should be completed by the end of Week 9.
-
-**Note:** The Week 10 examination is a planning assumption and will be confirmed against the course schedule.
+| **November 20, 2026** | **Task 7 — Cloud Monitoring** | Complete custom metric ingestion, v1/v2 operational metrics, Cloud Monitoring Dashboard, and monitoring documentation |
+| **November 20, 2026** | **Task 6 — Canary Configuration** | Configure shared Service routing, replica-based traffic stages, promotion/rollback procedures, and Canary deployment manual |
+| **November 20, 2026** | **Tasks 6–7 — Pilot Testing** | Validate workload generation, actual traffic distribution, metric collection, and Gemini API usage |
+| **November 21, 2026** | **Tasks 6–7 — Canary Experiments** | Execute baseline, three canary stages, full promotion, and rollback under comparable workloads |
+| **November 21, 2026** | **Task 7 — Cost & Technical Verification** | Complete cost comparison, security review, technical verification, and experimental documentation |
+| **November 27–28, 2026** | **Task 8 — Final Deliverables** | Prepare IEEE Report, presentation slides, backup demo, and submission package |
+| **December 1–2, 2026** | **Final Review & Buffer** | Complete outstanding corrections, submission checks, and presentation rehearsal |
+| **December 3, 2026** | **Task 8 — Final Presentation & Submission** | Deliver the final project presentation and complete the required submission |
 
 ---
 
-## 2. Current Week — Week 6 Milestone Recovery
-
-**Primary Objective:** Complete Tasks 1–4 and prepare a progress demonstration covering the Week 6 requirements.
+## 2. Milestone
 
 ### Task 1 — Project Foundation & Planning
 
@@ -140,49 +135,30 @@ The development is organized into eight tasks, with each task divided into imple
 
 #### Implementation Steps
 
-- [ ] Step 4.1 — Configure and start MongoDB.
-- [ ] Step 4.2 — Define the `agent_states` collection schema.
-- [ ] Step 4.3 — Implement Python MongoDB connectivity.
-- [ ] Step 4.4 — Generate an internal execution identifier.
-- [ ] Step 4.5 — Save the initial execution state.
-- [ ] Step 4.6 — Retrieve execution state during the agent workflow.
-- [ ] Step 4.7 — Update completed actions and intermediate results.
-- [ ] Step 4.8 — Record the final execution status.
-- [ ] Step 4.9 — Integrate state checks into the Agent Decision Loop.
-- [ ] Step 4.10 — Verify MongoDB state persistence and retrieval.
+- [x] Step 4.1 — Configure MongoDB Atlas and establish database connectivity.
+- [x] Step 4.2 — Define the `checkout_agent.executions` collection schema.
+- [x] Step 4.3 — Implement Python MongoDB connectivity using PyMongo.
+- [x] Step 4.4 — Generate a unique `execution_id` for each checkout execution.
+- [x] Step 4.5 — Persist the initial execution status.
+- [x] Step 4.6 — Implement execution record retrieval.
+- [x] Step 4.7 — Persist 11 workflow checkpoints and intermediate execution results.
+- [x] Step 4.8 — Record final execution status (`COMPLETED` / `FAILED`).
+- [x] Step 4.9 — Integrate 8 business invariants and 7 DU-pair instrumentation points.
+- [x] Step 4.10 — Verify MongoDB persistence and retrieval using local and GKE integration tests.
 
 #### Acceptance Criteria
 
 - Checkout Agent v2 successfully connects to MongoDB.
 - Execution state can be created, read and updated.
-- The Agent runtime uses stored state during execution.
+- The Agent runtime persists execution state and validation evidence to MongoDB.
 - The original Cart Service and Redis remain unchanged.
 - Sensitive payment credentials are not stored in MongoDB.
 
 **Deliverable:** Checkout Agent v2 with functional MongoDB state management.
 
-### Week 6 Progress Demonstration
-
-Prepare a presentation covering the actual status of the project.
-
-- [ ] Prepare a concise Project Overview.
-- [ ] Present the Overall System Architecture.
-- [ ] Present the Checkout Agent v2 Internal Workflow.
-- [ ] Demonstrate the deployed Checkout v1 baseline.
-- [ ] Demonstrate the functional Checkout Agent v2 locally.
-- [ ] Demonstrate MongoDB Agent State Management.
-- [ ] Present the selected technologies and implementation methods.
-- [ ] Present the GCP Budget, Alert Thresholds and cost breakdown so far.
-- [ ] Prepare the preliminary Canary Criteria Table.
-- [ ] Explain implementation challenges and solutions.
-- [ ] Present remaining tasks and the development schedule.
-- [ ] Prepare and rehearse the Week 6 Progress Presentation.
-
-**Milestone:** Tasks 1–4 completed and Week 6 progress demonstrated.
-
 ---
 
-## 3. Week 7 — Checkout Agent v2 Cloud Deployment
+## 3. Docker, Artifact Registry and GKE Deployment
 
 ### Task 5 — Docker, Artifact Registry and GKE Deployment
 
@@ -192,19 +168,18 @@ Prepare a presentation covering the actual status of the project.
 
 #### Implementation Steps
 
-- [ ] Step 5.1 — Create the Checkout Agent v2 Dockerfile.
-- [ ] Step 5.2 — Build the Docker image.
-- [ ] Step 5.3 — Test the Docker image locally.
-- [ ] Step 5.4 — Configure Google Artifact Registry.
-- [ ] Step 5.5 — Push the Docker image to Artifact Registry.
-- [ ] Step 5.6 — Configure secure Gemini model access.
-- [ ] Step 5.7 — Create the Checkout Agent v2 Kubernetes Deployment.
-- [ ] Step 5.8 — Configure MongoDB connectivity in the GKE environment.
-- [ ] Step 5.9 — Configure backend gRPC Service connectivity.
-- [ ] Step 5.10 — Deploy Checkout Agent v2 to GKE.
-- [ ] Step 5.11 — Verify Checkout v1 and v2 run simultaneously.
-- [ ] Step 5.12 — Test Checkout Agent v2 through a separate gRPC Service.
-- [ ] Step 5.13 — Record deployment and integration test evidence.
+- [x] Step 5.1 — Create the Checkout Agent v2 Dockerfile.
+- [x] Step 5.2 — Build the Docker image for the GKE target architecture.
+- [x] Step 5.3 — Configure Google Artifact Registry.
+- [x] Step 5.4 — Push Docker Image v5 to Artifact Registry.
+- [x] Step 5.5 — Configure secure Gemini access using GKE Workload Identity.
+- [x] Step 5.6 — Create the Checkout Agent v2 Kubernetes Deployment and Service.
+- [x] Step 5.7 — Configure and verify MongoDB Atlas connectivity from GKE.
+- [x] Step 5.8 — Verify backend gRPC Service connectivity.
+- [x] Step 5.9 — Deploy Checkout Agent v2 Docker Image v5 to GKE.
+- [x] Step 5.10 — Verify Checkout v1 and v2 deployment compatibility.
+- [x] Step 5.11 — Verify Checkout Agent v2 through Frontend Checkout and manual gRPC integration testing.
+- [x] Step 5.12 — Record GKE deployment, MongoDB persistence, and evaluation evidence.
 
 #### Acceptance Criteria
 
@@ -214,19 +189,21 @@ Prepare a presentation covering the actual status of the project.
 - Checkout Agent v2 communicates with Gemini, MongoDB and backend services.
 - A test request completes successfully through the deployed v2 service.
 
-**Week 7 Deliverable:** Both Checkout versions deployed and verified on GKE.
-
 ### Task 7 — Initial Monitoring and CI Setup
 
-- [ ] Configure basic Google Cloud Monitoring.
-- [ ] Verify available request and infrastructure metrics.
-- [ ] Configure GitHub Actions for Python tests.
-- [ ] Verify CI execution.
-- [ ] Record initial cloud deployment costs.
+- [x] Enable the Google Cloud Monitoring API.
+- [x] Configure Monitoring Metric Writer permissions.
+- [x] Implement the initial Checkout Agent v2 Metrics Exporter.
+- [x] Register three custom metric descriptors for Correctness, Data Consistency, and DU-pair Coverage.
+- [ ] Verify actual Cloud Monitoring time-series data ingestion.
+- [ ] Configure and validate the Cloud Monitoring Dashboard.
+- [x] Configure GitHub Actions for automated Python tests.
+- [x] Verify successful GitHub Actions CI execution.
+- [ ] Record and analyze cloud deployment costs.
 
 ---
 
-## 4. Week 8 — Canary Traffic Splitting and Monitoring
+## 4. Canary Traffic Splitting and Monitoring
 
 ### Task 6 — Canary Traffic Splitting
 
@@ -273,17 +250,18 @@ Prepare a presentation covering the actual status of the project.
 - [ ] Configure the Google Cloud Monitoring Dashboard.
 - [ ] Configure request count and availability measurement.
 - [ ] Configure p95 latency measurement.
-- [ ] Implement Python correctness validation scripts.
-- [ ] Verify relevant data consistency checks.
+- [x] Implement Python correctness validation scripts.
+- [x] Verify relevant data consistency checks.
 - [ ] Configure Gemini API usage tracking.
 - [ ] Prepare the Canary Criteria Table.
 - [ ] Define numerical thresholds before experimentation.
-
-**Week 8 Deliverable:** Working Canary Routing, Promotion/Rollback and monitoring infrastructure.
+- [ ] Verify the Metrics Exporter aggregation and flush mechanism.
+- [ ] Verify actual custom metric time-series ingestion.
+- [ ] Implement version-aware request count, error, timeout, and latency instrumentation for Checkout v1 and v2.
 
 ---
 
-## 5. Week 9 — Experiments, Cost Comparison and Technical Completion
+## 5. Experiments, Cost Comparison and Technical Completion
 
 ### Task 7 — Final Monitoring and Evaluation
 
@@ -291,14 +269,14 @@ Prepare a presentation covering the actual status of the project.
 
 #### 7.1 Canary Criteria
 
-Finalize the following table before running the experiments.
+| Metric | Preliminary Threshold |
+|---|---|
+| Availability | Error Rate ≤ 5% |
+| Latency | v2 p95 ≤ 2 × v1 p95 |
+| Correctness | ≥ 95% |
+| Cost | Within predefined budget |
 
-| Metric | Measurement Method | Threshold | Violation Action |
-|---|---|---|---|
-| Availability | gRPC errors and timeouts | TBD before testing | Rollback |
-| Latency | p95 response time | TBD before testing | Rollback |
-| Correctness & Data Consistency | Python validation and state checks | TBD before testing | Rollback |
-| Cost | Cost per request | TBD before testing | Rollback |
+**Note:** These thresholds are preliminary and must be confirmed before the Canary experiments.
 
 #### 7.2 Experimental Steps
 
@@ -314,13 +292,14 @@ Finalize the following table before running the experiments.
 - [ ] Record actual traffic distribution.
 - [ ] Save Monitoring Dashboard screenshots.
 
+
 #### 7.3 Correctness and Data Consistency
 
-- [ ] Verify valid `PlaceOrderResponse` messages.
-- [ ] Verify order total calculations.
-- [ ] Verify required checkout business rules.
-- [ ] Verify relevant backend data consistency.
-- [ ] Record validation failures and successful checks.
+- [x] Verify valid `PlaceOrderResponse` messages.
+- [x] Verify order total calculations.
+- [x] Verify required checkout business rules.
+- [x] Verify relevant backend data consistency.
+- [x] Record validation failures and successful checks.
 
 #### 7.4 Cost Evaluation
 
@@ -343,13 +322,9 @@ Finalize the following table before running the experiments.
 - [ ] Update the GitHub repository.
 - [ ] Remove unused cloud resources.
 
-**Week 9 Deliverable:** Completed implementation, Canary experiments, monitoring results and cost comparison.
-
-**Internal Deadline: All major technical work completed by the end of Week 9.**
-
 ---
 
-## 6. Week 10 — Examination Preparation
+## 6. Examination Preparation
 
 **Objective:** Reserve time for examination preparation.
 
@@ -361,7 +336,7 @@ No major new implementation tasks are planned for Week 10.
 
 ---
 
-## 7. Week 11 — Final Documentation and Presentation
+## 7. Final Documentation and Presentation
 
 ### Task 8 — Final Deliverables
 
@@ -408,11 +383,9 @@ No major new implementation tasks are planned for Week 10.
 - [ ] Verify the final GitHub repository.
 - [ ] Verify all required submission links and filenames.
 
-**Week 11 Deliverable:** Final submission materials ready for Week 12.
-
 ---
 
-## 8. Week 12 — Final Presentation and Submission
+## 8. Final Presentation and Submission
 
 ### D4.1 — Final Presentation
 
