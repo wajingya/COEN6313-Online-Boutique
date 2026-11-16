@@ -730,6 +730,17 @@ Expected:
 
 Only submit one test order at a time. Avoid unnecessary Gemini API usage.
 
+**Terminal 1 — Start Frontend Port Forward**
+```bash
+kubectl port-forward service/frontend 8080:80
+```
+
+**Terminal 2 — Open Frontend in Browser**
+```bash
+open http://localhost:8080
+```
+
+
 ## Step 7 — Inspect Checkout Agent v2 Logs
 
 ```bash

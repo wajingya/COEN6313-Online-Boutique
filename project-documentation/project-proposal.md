@@ -178,7 +178,7 @@ Python validation logic will enforce required execution constraints and prevent 
 - [x] Identify and instrument selected DU-pairs.
 - [x] Implement storage of checkpoint, invariant, and coverage results.
 - [x] Verify MongoDB record creation and updates using real Atlas integration tests.
-- [ ] Integrate MongoDB into the GKE deployment.
+- [x] Integrate MongoDB into the GKE deployment.
 
 
 ### 4.4 Task 4 — Docker, Artifact Registry and GKE Deployment
@@ -198,8 +198,8 @@ Python validation logic will enforce required execution constraints and prevent 
 - [x] Deploy Checkout Agent v2 to GKE.
 - [x] Verify that Checkout v1 and v2 can run simultaneously.
 - [x] Verify connectivity to the deployed v2 gRPC Service.
-- [ ] Rebuild and redeploy Checkout Agent v2 after MongoDB integration.
-- [ ] Verify the complete checkout workflow on GKE.
+- [x] Rebuild and redeploy Checkout Agent v2 after MongoDB integration.
+- [x] Verify the complete checkout workflow on GKE.
 
 ### 4.5 Task 5 — Canary Traffic Splitting
 
@@ -292,6 +292,7 @@ Cloud Billing + Vertex AI Usage
 - [x] Implement MongoDB execution retrieval for correctness and data consistency evaluation.
 - [x] Integrate checkout execution with the evaluation workflow.
 - [x] Verify the evaluation integration using Unit / Mock Tests (53 passed).
+- [x] Implement and register Checkout Agent v2 custom metric descriptors in Google Cloud Monitoring.
 - [ ] Track Gemini API Calls and Token Usage.
 - [ ] Record relevant GCP infrastructure costs.
 - [ ] Estimate Cost per Request and Total Cost for both versions.
