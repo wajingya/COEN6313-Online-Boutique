@@ -170,6 +170,37 @@ image: us-central1-docker.pkg.dev/coen6313-onlineboutique-2026/checkoutagent-rep
 
 ![Step 3.8 — Update Kubernetes Deployment Image Tag](../figures/docker-image-build-and-push/step-3.8-update-deployment-image.png)
 
+
+### Step 3.9 — Update GKE Deployment Image
+
+Update the Checkout Agent v2 Deployment to use the newly published Docker Image.
+
+```bash
+kubectl set image deployment/checkoutagent-v2 \
+  checkoutagent-v2=us-central1-docker.pkg.dev/coen6313-onlineboutique-2026/checkoutagent-repo/checkoutagent-v2:v5
+```
+
+**Expected Result:** Kubernetes reports that the Deployment Image has been updated.
+
+**Screenshot:**
+
+![Step 3.9 — Update GKE Deployment Image](../figures/docker-image-build-and-push/step-3.9-update-gke-deployment-image.png)
+
+### Step 3.10 — Verify GKE Deployment Image
+
+Verify that the Checkout Agent v2 Deployment references the new Image version.
+
+```bash
+kubectl get deployment checkoutagent-v2 \
+  -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'
+```
+
+**Expected Result:** The Deployment references `checkoutagent-v2:v5`.
+
+**Screenshot:**
+
+![Step 3.10 — Verify GKE Deployment Image](../figures/docker-image-build-and-push/step-3.10-verify-gke-deployment-image.png)
+
 ## 4. Rebuild Notes
 
 For each new release, update the version tag consistently in the Build, Tag, Push, Verification, and Kubernetes Deployment steps.
