@@ -18,7 +18,7 @@ spec:
       serviceAccountName: checkoutagent-v2
       containers:
         - name: checkoutagent-v2
-          image: us-central1-docker.pkg.dev/coen6313-onlineboutique-2026/checkoutagent-repo/checkoutagent-v2:v4
+          image: us-central1-docker.pkg.dev/coen6313-onlineboutique-2026/checkoutagent-repo/checkoutagent-v2:v5
           imagePullPolicy: Always
           ports:
             - containerPort: 5050
