@@ -7,16 +7,33 @@ from genproto import demo_pb2, demo_pb2_grpc
 
 from checkout import execute_checkout
 
+import time
+import json
+import uuid
+
 # TODO 2: Define CheckoutService class
 class CheckoutService(demo_pb2_grpc.CheckoutServiceServicer):
 
     # TODO 3: Implement PlaceOrder()
     def PlaceOrder(self, request, context):
+        # Generate a unique identifier for each checkout request.
+        request_id = str(uuid.uuid4())
+
+        # Record the start time for request latency measurement.
+        start_time = time.perf_counter()
+
+        # Initialize the request status before execution.
+        request_status = "INTERNAL"
+
         print(f"[PlaceOrder] user_id={request.user_id}")
         # print(f"[PlaceOrder] currency={request.user_currency}")
 
         try:
             response = execute_checkout(request)
+
+            # Mark the request as successfully completed.
+            request_status = "OK"
+
             print("[Checkout] Order completed")
             return response
 
@@ -26,6 +43,20 @@ class CheckoutService(demo_pb2_grpc.CheckoutServiceServicer):
                 grpc.StatusCode.INTERNAL,
                 "Checkout execution failed",
             )
+
+        finally:
+            # Calculate the request execution time in milliseconds.
+            latency_ms = (time.perf_counter() - start_time) * 1000
+
+            # Record structured request metrics for Cloud Logging.
+            print(json.dumps({
+                "event": "checkout_request_completed",
+                "request_id": request_id,
+                "version": "v2",
+                "method": "PlaceOrder",
+                "status": request_status,
+                "latency_ms": latency_ms,
+            }), flush=True)
 
         # agent_response = run_agent(
         #     user_id=request.user_id,
