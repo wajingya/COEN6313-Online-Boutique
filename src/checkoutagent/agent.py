@@ -6,6 +6,8 @@ from tools import get_cart, get_product, convert_currency, get_shipping_quote
 
 from state import create_execution_state
 
+import json
+
 
 PROJECT_ID = "coen6313-onlineboutique-2026"
 # LOCATION = "us-central1"
@@ -331,6 +333,22 @@ def run_decision_loop(
             contents=contents,
             config=config,
         )
+
+        # Record token usage for each Gemini model call.
+        usage = response.usage_metadata
+
+        print(json.dumps({
+            "event": "gemini_model_usage",
+            "version": "v2",
+            "model": MODEL_NAME,
+            "iteration": iteration + 1,
+            "api_calls": 1,
+            "input_tokens": usage.prompt_token_count if usage else None,
+            "output_tokens": usage.candidates_token_count if usage else None,
+            "thinking_tokens": getattr(usage, "thoughts_token_count", None),
+            "cached_tokens": getattr(usage, "cached_content_token_count", None),
+            "total_tokens": usage.total_token_count if usage else None,
+        }), flush=True)
 
         if not response.candidates or not response.candidates[0].content:
             raise RuntimeError("Gemini returned no valid content")
