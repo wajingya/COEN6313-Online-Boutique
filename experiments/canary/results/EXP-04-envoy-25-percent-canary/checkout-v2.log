@@ -1,0 +1,322 @@
+2026-11-30T03:09:54.312094633Z [PlaceOrder] user_id=8e079cb7-1865-446b-8b85-ee3b407931a0
+2026-11-30T03:09:54.604989743Z [Iteration 1] Gemini Decision
+2026-11-30T03:09:54.682303283Z [PlaceOrder] user_id=43d74aed-fcdd-44de-8127-2801a851a156
+2026-11-30T03:09:54.788516988Z [Iteration 1] Gemini Decision
+2026-11-30T03:09:56.827596195Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 1, "api_calls": 1, "input_tokens": 363, "output_tokens": 49, "thinking_tokens": 183, "cached_tokens": null, "total_tokens": 595}
+2026-11-30T03:09:56.827749575Z Selected Tool: get_cart
+2026-11-30T03:09:56.827762525Z Arguments: {'user_id': '43d74aed-fcdd-44de-8127-2801a851a156'}
+2026-11-30T03:09:56.840406216Z Tool Result: {'user_id': '43d74aed-fcdd-44de-8127-2801a851a156', 'items': [{'product_id': '1YMWWN1N4O', 'quantity': 2}]}
+2026-11-30T03:09:56.841262876Z [Iteration 2] Gemini Decision
+2026-11-30T03:09:57.020715881Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 1, "api_calls": 1, "input_tokens": 366, "output_tokens": 51, "thinking_tokens": 269, "cached_tokens": null, "total_tokens": 686}
+2026-11-30T03:09:57.020790151Z Selected Tool: get_cart
+2026-11-30T03:09:57.020798641Z Arguments: {'user_id': '8e079cb7-1865-446b-8b85-ee3b407931a0'}
+2026-11-30T03:09:57.025743472Z Tool Result: {'user_id': '8e079cb7-1865-446b-8b85-ee3b407931a0', 'items': [{'product_id': '2ZYFJ3GM2N', 'quantity': 7}, {'product_id': 'LS4PSXUNUM', 'quantity': 6}]}
+2026-11-30T03:09:57.025794441Z [Iteration 2] Gemini Decision
+2026-11-30T03:09:58.933026051Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 2, "api_calls": 1, "input_tokens": 645, "output_tokens": 109, "thinking_tokens": 106, "cached_tokens": null, "total_tokens": 860}
+2026-11-30T03:09:58.933107191Z Selected Tool: get_product
+2026-11-30T03:09:58.933115211Z Arguments: {'product_id': '1YMWWN1N4O'}
+2026-11-30T03:09:58.941318832Z Tool Result: {'product_id': '1YMWWN1N4O', 'name': 'Watch', 'description': 'This gold-tone stainless steel watch will work with most of your outfits.', 'price_usd': {'currency_code': 'USD', 'units': 109, 'nanos': 990000000}}
+2026-11-30T03:09:58.941387772Z Selected Tool: get_shipping_quote
+2026-11-30T03:09:58.941411792Z Arguments: {'items': [{'product_id': '1YMWWN1N4O', 'quantity': 2}], 'address': {'city': 'Port Richardfurt', 'zip_code': 22132, 'street_address': '0204 Ryan Bypass Suite 282', 'state': 'ID', 'country': 'Italy'}}
+2026-11-30T03:09:58.948669533Z Tool Result: {'currency_code': 'USD', 'units': 8, 'nanos': 990000000}
+2026-11-30T03:09:58.948792823Z [Iteration 3] Gemini Decision
+2026-11-30T03:09:59.601409311Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 2, "api_calls": 1, "input_tokens": 748, "output_tokens": 148, "thinking_tokens": 212, "cached_tokens": null, "total_tokens": 1108}
+2026-11-30T03:09:59.601510881Z Selected Tool: get_product
+2026-11-30T03:09:59.601522571Z Arguments: {'product_id': '2ZYFJ3GM2N'}
+2026-11-30T03:09:59.606042462Z Tool Result: {'product_id': '2ZYFJ3GM2N', 'name': 'Hairdryer', 'description': "This lightweight hairdryer has 3 heat and speed settings. It's perfect for travel.", 'price_usd': {'currency_code': 'USD', 'units': 24, 'nanos': 990000000}}
+2026-11-30T03:09:59.606122402Z Selected Tool: get_product
+2026-11-30T03:09:59.606140392Z Arguments: {'product_id': 'LS4PSXUNUM'}
+2026-11-30T03:09:59.610060602Z Tool Result: {'product_id': 'LS4PSXUNUM', 'name': 'Salt & Pepper Shakers', 'description': 'Add some flavor to your kitchen.', 'price_usd': {'currency_code': 'USD', 'units': 18, 'nanos': 490000000}}
+2026-11-30T03:09:59.610122022Z Selected Tool: get_shipping_quote
+2026-11-30T03:09:59.610128612Z Arguments: {'items': [{'product_id': '2ZYFJ3GM2N', 'quantity': 7}, {'product_id': 'LS4PSXUNUM', 'quantity': 6}], 'address': {'street_address': '353 Collins Ridges Apt. 098', 'city': 'Angelashire', 'state': 'NM', 'country': 'South Africa', 'zip_code': 80831}}
+2026-11-30T03:09:59.614884043Z Tool Result: {'currency_code': 'USD', 'units': 8, 'nanos': 990000000}
+2026-11-30T03:09:59.614995333Z [Iteration 3] Gemini Decision
+2026-11-30T03:10:02.518793138Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 3, "api_calls": 1, "input_tokens": 909, "output_tokens": 45, "thinking_tokens": 466, "cached_tokens": null, "total_tokens": 1420}
+2026-11-30T03:10:02.518917987Z Selected Tool: convert_currency
+2026-11-30T03:10:02.518926767Z Arguments: {'units': 109, 'currency_code': 'USD', 'nanos': 990000000, 'to_code': 'USD'}
+2026-11-30T03:10:02.528807659Z Tool Result: {'currency_code': 'USD', 'units': 109, 'nanos': 990000000}
+2026-11-30T03:10:02.529647749Z [Iteration 4] Gemini Decision
+2026-11-30T03:10:03.075681993Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 3, "api_calls": 1, "input_tokens": 1199, "output_tokens": 131, "thinking_tokens": 371, "cached_tokens": null, "total_tokens": 1701}
+2026-11-30T03:10:03.075774903Z Selected Tool: convert_currency
+2026-11-30T03:10:03.075784413Z Arguments: {'to_code': 'USD', 'nanos': 990000000, 'currency_code': 'USD', 'units': 24}
+2026-11-30T03:10:03.075791303Z Tool Result: {'currency_code': 'USD', 'units': 24, 'nanos': 990000000}
+2026-11-30T03:10:03.075796673Z Selected Tool: convert_currency
+2026-11-30T03:10:03.075801513Z Arguments: {'nanos': 490000000, 'units': 18, 'currency_code': 'USD', 'to_code': 'USD'}
+2026-11-30T03:10:03.075805223Z Tool Result: {'currency_code': 'USD', 'units': 18, 'nanos': 490000000}
+2026-11-30T03:10:03.075810723Z Selected Tool: convert_currency
+2026-11-30T03:10:03.075817243Z Arguments: {'nanos': 990000000, 'units': 8, 'to_code': 'USD', 'currency_code': 'USD'}
+2026-11-30T03:10:03.075823833Z Tool Result: {'currency_code': 'USD', 'units': 8, 'nanos': 990000000}
+2026-11-30T03:10:03.075829933Z [Iteration 4] Gemini Decision
+2026-11-30T03:10:03.652230431Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 4, "api_calls": 1, "input_tokens": 1432, "output_tokens": 43, "thinking_tokens": 28, "cached_tokens": null, "total_tokens": 1503}
+2026-11-30T03:10:03.652298332Z Selected Tool: convert_currency
+2026-11-30T03:10:03.652328932Z Arguments: {'nanos': 990000000, 'units': 8, 'currency_code': 'USD', 'to_code': 'USD'}
+2026-11-30T03:10:03.657930352Z Tool Result: {'currency_code': 'USD', 'units': 8, 'nanos': 990000000}
+2026-11-30T03:10:03.657992972Z [Iteration 5] Gemini Decision
+2026-11-30T03:10:07.221005476Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 5, "api_calls": 1, "input_tokens": 1513, "output_tokens": 183, "thinking_tokens": 174, "cached_tokens": null, "total_tokens": 1870}
+2026-11-30T03:10:07.234114358Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 4, "api_calls": 1, "input_tokens": 1733, "output_tokens": 245, "thinking_tokens": 322, "cached_tokens": null, "total_tokens": 2300}
+2026-11-30T03:10:08.612760835Z Checkout evaluation: {'execution_id': '63dfc61f-dfdf-451d-8b88-c0b1b99ef438', 'criteria': {'C1': True, 'C2': True, 'C3': True, 'C4': True, 'D1': True, 'D2': True, 'D3': True, 'D4': True, 'D5': True, 'D6': True}, 'correctness': True, 'data_consistency': True, 'du_coverage': 100.0, 'covered_du_pairs': ['DU-01', 'DU-02', 'DU-03', 'DU-04', 'DU-05', 'DU-06', 'DU-07']}
+2026-11-30T03:10:08.612994695Z [Checkout] Order completed
+2026-11-30T03:10:08.613013065Z {"event": "checkout_request_completed", "request_id": "2a59fb57-ace9-4daa-a062-52531dab036b", "version": "v2", "method": "PlaceOrder", "status": "OK", "latency_ms": 13930.55533200095}
+2026-11-30T03:10:08.618067636Z Checkout evaluation: {'execution_id': '0cb7bcac-ce08-4882-9a04-85caaab1a5f5', 'criteria': {'C1': True, 'C2': True, 'C3': True, 'C4': True, 'D1': True, 'D2': True, 'D3': True, 'D4': True, 'D5': True, 'D6': True}, 'correctness': True, 'data_consistency': True, 'du_coverage': 100.0, 'covered_du_pairs': ['DU-01', 'DU-02', 'DU-03', 'DU-04', 'DU-05', 'DU-06', 'DU-07']}
+2026-11-30T03:10:08.618627026Z [Checkout] Order completed
+2026-11-30T03:10:08.618654426Z {"event": "checkout_request_completed", "request_id": "ec850c93-5466-41c5-be99-8bb4a5fc71d9", "version": "v2", "method": "PlaceOrder", "status": "OK", "latency_ms": 14306.001502998697}
+2026-11-30T03:10:39.479001106Z [PlaceOrder] user_id=4affdadf-5066-4496-9106-f81a85b26d88
+2026-11-30T03:10:39.920261796Z [Iteration 1] Gemini Decision
+2026-11-30T03:10:43.714909252Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 1, "api_calls": 1, "input_tokens": 364, "output_tokens": 49, "thinking_tokens": 245, "cached_tokens": null, "total_tokens": 658}
+2026-11-30T03:10:43.714986392Z Selected Tool: get_cart
+2026-11-30T03:10:43.714996401Z Arguments: {'user_id': '4affdadf-5066-4496-9106-f81a85b26d88'}
+2026-11-30T03:10:43.731968024Z Tool Result: {'user_id': '4affdadf-5066-4496-9106-f81a85b26d88', 'items': [{'product_id': '6E92ZMYYFZ', 'quantity': 9}, {'product_id': '1YMWWN1N4O', 'quantity': 9}]}
+2026-11-30T03:10:43.732174604Z [Iteration 2] Gemini Decision
+2026-11-30T03:10:46.036637307Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 2, "api_calls": 1, "input_tokens": 721, "output_tokens": 154, "thinking_tokens": 111, "cached_tokens": null, "total_tokens": 986}
+2026-11-30T03:10:46.036713627Z Selected Tool: get_product
+2026-11-30T03:10:46.036723347Z Arguments: {'product_id': '6E92ZMYYFZ'}
+2026-11-30T03:10:46.056422090Z Tool Result: {'product_id': '6E92ZMYYFZ', 'name': 'Mug', 'description': 'A simple mug with a mustard interior.', 'price_usd': {'currency_code': 'USD', 'units': 8, 'nanos': 990000000}}
+2026-11-30T03:10:46.057024750Z Selected Tool: get_product
+2026-11-30T03:10:46.057060510Z Arguments: {'product_id': '1YMWWN1N4O'}
+2026-11-30T03:10:46.063787251Z Tool Result: {'product_id': '1YMWWN1N4O', 'name': 'Watch', 'description': 'This gold-tone stainless steel watch will work with most of your outfits.', 'price_usd': {'currency_code': 'USD', 'units': 109, 'nanos': 990000000}}
+2026-11-30T03:10:46.064131440Z Selected Tool: get_shipping_quote
+2026-11-30T03:10:46.064162020Z Arguments: {'address': {'zip_code': 46992, 'state': 'IA', 'country': 'Micronesia', 'street_address': '5959 Christopher Roads Suite 163', 'city': 'Port Christopher'}, 'items': [{'product_id': '6E92ZMYYFZ', 'quantity': 9}, {'product_id': '1YMWWN1N4O', 'quantity': 9}]}
+2026-11-30T03:10:46.086256783Z Tool Result: {'currency_code': 'USD', 'units': 8, 'nanos': 990000000}
+2026-11-30T03:10:46.086344674Z [Iteration 3] Gemini Decision
+2026-11-30T03:10:50.470905919Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 3, "api_calls": 1, "input_tokens": 1073, "output_tokens": 177, "thinking_tokens": 454, "cached_tokens": null, "total_tokens": 1704}
+2026-11-30T03:10:50.471058589Z Selected Tool: convert_currency
+2026-11-30T03:10:50.471073699Z Arguments: {'currency_code': 'USD', 'units': 8, 'to_code': 'TRY', 'nanos': 990000000}
+2026-11-30T03:10:50.500709583Z Tool Result: {'currency_code': 'TRY', 'units': 48, 'nanos': 705044670}
+2026-11-30T03:10:50.501278753Z Selected Tool: convert_currency
+2026-11-30T03:10:50.501344603Z Arguments: {'units': 109, 'nanos': 990000000, 'to_code': 'TRY', 'currency_code': 'USD'}
+2026-11-30T03:10:50.516705565Z Tool Result: {'currency_code': 'TRY', 'units': 595, 'nanos': 891864663}
+2026-11-30T03:10:50.517205945Z Selected Tool: convert_currency
+2026-11-30T03:10:50.517251145Z Arguments: {'currency_code': 'USD', 'to_code': 'TRY', 'units': 80, 'nanos': 910000000}
+2026-11-30T03:10:50.531783147Z Tool Result: {'currency_code': 'TRY', 'units': 438, 'nanos': 345402035}
+2026-11-30T03:10:50.531863307Z Selected Tool: convert_currency
+2026-11-30T03:10:50.531869827Z Arguments: {'to_code': 'TRY', 'nanos': 910000000, 'units': 989, 'currency_code': 'USD'}
+2026-11-30T03:10:50.542379488Z Tool Result: {'currency_code': 'TRY', 'units': 5363, 'nanos': 26781952}
+2026-11-30T03:10:50.542501299Z [Iteration 4] Gemini Decision
+2026-11-30T03:10:53.636660759Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 4, "api_calls": 1, "input_tokens": 1751, "output_tokens": 92, "thinking_tokens": 157, "cached_tokens": null, "total_tokens": 2000}
+2026-11-30T03:10:53.636736079Z Selected Tool: convert_currency
+2026-11-30T03:10:53.636746289Z Arguments: {'units': 1070, 'currency_code': 'USD', 'nanos': 820000000, 'to_code': 'TRY'}
+2026-11-30T03:10:53.645996960Z Tool Result: {'currency_code': 'TRY', 'units': 5801, 'nanos': 372183987}
+2026-11-30T03:10:53.646456240Z Selected Tool: convert_currency
+2026-11-30T03:10:53.646535410Z Arguments: {'units': 1079, 'to_code': 'TRY', 'nanos': 810000000, 'currency_code': 'USD'}
+2026-11-30T03:10:53.654970651Z Tool Result: {'currency_code': 'TRY', 'units': 5850, 'nanos': 77228658}
+2026-11-30T03:10:53.655019331Z [Iteration 5] Gemini Decision
+2026-11-30T03:10:58.325299056Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 5, "api_calls": 1, "input_tokens": 2025, "output_tokens": 555, "thinking_tokens": 69, "cached_tokens": null, "total_tokens": 2649}
+2026-11-30T03:10:59.673748909Z Checkout evaluation: {'execution_id': '0bcb4bef-48a8-4612-9ed6-9973f954b129', 'criteria': {'C1': True, 'C2': True, 'C3': True, 'C4': True, 'D1': True, 'D2': True, 'D3': True, 'D4': True, 'D5': True, 'D6': True}, 'correctness': True, 'data_consistency': True, 'du_coverage': 100.0, 'covered_du_pairs': ['DU-01', 'DU-02', 'DU-03', 'DU-04', 'DU-05', 'DU-06', 'DU-07']}
+2026-11-30T03:10:59.673813219Z [Checkout] Order completed
+2026-11-30T03:10:59.673822189Z {"event": "checkout_request_completed", "request_id": "07b2fd11-a3bb-4ec9-acf1-75b5ebae4704", "version": "v2", "method": "PlaceOrder", "status": "OK", "latency_ms": 20194.811022996873}
+2026-11-30T03:12:29.396520356Z [PlaceOrder] user_id=43bf01cc-84dc-4ef9-877c-7c743de23257
+2026-11-30T03:12:29.674752043Z [Iteration 1] Gemini Decision
+2026-11-30T03:12:33.203782421Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 1, "api_calls": 1, "input_tokens": 361, "output_tokens": 48, "thinking_tokens": 170, "cached_tokens": null, "total_tokens": 579}
+2026-11-30T03:12:33.203843861Z Selected Tool: get_cart
+2026-11-30T03:12:33.203850452Z Arguments: {'user_id': '43bf01cc-84dc-4ef9-877c-7c743de23257'}
+2026-11-30T03:12:33.220327973Z Tool Result: {'user_id': '43bf01cc-84dc-4ef9-877c-7c743de23257', 'items': [{'product_id': '1YMWWN1N4O', 'quantity': 8}, {'product_id': 'LS4PSXUNUM', 'quantity': 3}]}
+2026-11-30T03:12:33.220503733Z [Iteration 2] Gemini Decision
+2026-11-30T03:12:33.995297708Z [PlaceOrder] user_id=2c4c94f0-2f48-4d17-a173-8cffa34d60db
+2026-11-30T03:12:34.109793388Z [Iteration 1] Gemini Decision
+2026-11-30T03:12:35.467322949Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 2, "api_calls": 1, "input_tokens": 639, "output_tokens": 145, "thinking_tokens": 93, "cached_tokens": null, "total_tokens": 877}
+2026-11-30T03:12:35.467396798Z Selected Tool: get_product
+2026-11-30T03:12:35.467404929Z Arguments: {'product_id': '1YMWWN1N4O'}
+2026-11-30T03:12:35.495079781Z Tool Result: {'product_id': '1YMWWN1N4O', 'name': 'Watch', 'description': 'This gold-tone stainless steel watch will work with most of your outfits.', 'price_usd': {'currency_code': 'USD', 'units': 109, 'nanos': 990000000}}
+2026-11-30T03:12:35.495222741Z Selected Tool: get_product
+2026-11-30T03:12:35.495231241Z Arguments: {'product_id': 'LS4PSXUNUM'}
+2026-11-30T03:12:35.499286712Z Tool Result: {'product_id': 'LS4PSXUNUM', 'name': 'Salt & Pepper Shakers', 'description': 'Add some flavor to your kitchen.', 'price_usd': {'currency_code': 'USD', 'units': 18, 'nanos': 490000000}}
+2026-11-30T03:12:35.499325392Z Selected Tool: get_shipping_quote
+2026-11-30T03:12:35.499331342Z Arguments: {'items': [{'product_id': '1YMWWN1N4O', 'quantity': 8}, {'quantity': 3, 'product_id': 'LS4PSXUNUM'}], 'address': {'street_address': '258 Spears Drive', 'zip_code': 80619, 'city': 'Port Katherinemouth', 'country': 'China', 'state': 'IA'}}
+2026-11-30T03:12:35.524379864Z Tool Result: {'currency_code': 'USD', 'units': 8, 'nanos': 990000000}
+2026-11-30T03:12:35.524453754Z [Iteration 3] Gemini Decision
+2026-11-30T03:12:36.127708742Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 1, "api_calls": 1, "input_tokens": 361, "output_tokens": 50, "thinking_tokens": 162, "cached_tokens": null, "total_tokens": 573}
+2026-11-30T03:12:36.127774122Z Selected Tool: get_cart
+2026-11-30T03:12:36.127782722Z Arguments: {'user_id': '2c4c94f0-2f48-4d17-a173-8cffa34d60db'}
+2026-11-30T03:12:36.143726714Z Tool Result: {'user_id': '2c4c94f0-2f48-4d17-a173-8cffa34d60db', 'items': [{'product_id': '2ZYFJ3GM2N', 'quantity': 9}, {'product_id': 'L9ECAV7KIM', 'quantity': 2}, {'product_id': '9SIQT8TOJO', 'quantity': 7}]}
+2026-11-30T03:12:36.144241443Z [Iteration 2] Gemini Decision
+2026-11-30T03:12:38.363053006Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 2, "api_calls": 1, "input_tokens": 647, "output_tokens": 188, "thinking_tokens": 86, "cached_tokens": null, "total_tokens": 921}
+2026-11-30T03:12:38.363115606Z Selected Tool: get_product
+2026-11-30T03:12:38.363124436Z Arguments: {'product_id': '2ZYFJ3GM2N'}
+2026-11-30T03:12:38.368310247Z Tool Result: {'product_id': '2ZYFJ3GM2N', 'name': 'Hairdryer', 'description': "This lightweight hairdryer has 3 heat and speed settings. It's perfect for travel.", 'price_usd': {'currency_code': 'USD', 'units': 24, 'nanos': 990000000}}
+2026-11-30T03:12:38.368416417Z Selected Tool: get_product
+2026-11-30T03:12:38.368424017Z Arguments: {'product_id': 'L9ECAV7KIM'}
+2026-11-30T03:12:38.373586407Z Tool Result: {'product_id': 'L9ECAV7KIM', 'name': 'Loafers', 'description': 'A neat addition to your summer wardrobe.', 'price_usd': {'currency_code': 'USD', 'units': 89, 'nanos': 990000000}}
+2026-11-30T03:12:38.373644037Z Selected Tool: get_product
+2026-11-30T03:12:38.373649337Z Arguments: {'product_id': '9SIQT8TOJO'}
+2026-11-30T03:12:38.378155188Z Tool Result: {'product_id': '9SIQT8TOJO', 'name': 'Bamboo Glass Jar', 'description': 'This bamboo glass jar can hold 57 oz (1.7 l) and is perfect for any kitchen.', 'price_usd': {'currency_code': 'USD', 'units': 5, 'nanos': 490000000}}
+2026-11-30T03:12:38.378291958Z Selected Tool: get_shipping_quote
+2026-11-30T03:12:38.378301078Z Arguments: {'items': [{'quantity': 9, 'product_id': '2ZYFJ3GM2N'}, {'quantity': 2, 'product_id': 'L9ECAV7KIM'}, {'quantity': 7, 'product_id': '9SIQT8TOJO'}], 'address': {'city': 'Velasquezville', 'zip_code': 5454, 'state': 'ND', 'street_address': '08505 Rios Common', 'country': 'Uganda'}}
+2026-11-30T03:12:38.383153148Z Tool Result: {'currency_code': 'USD', 'units': 8, 'nanos': 990000000}
+2026-11-30T03:12:38.383608688Z [Iteration 3] Gemini Decision
+2026-11-30T03:12:38.998209697Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 3, "api_calls": 1, "input_tokens": 965, "output_tokens": 132, "thinking_tokens": 339, "cached_tokens": null, "total_tokens": 1436}
+2026-11-30T03:12:38.998305927Z Selected Tool: convert_currency
+2026-11-30T03:12:38.998315027Z Arguments: {'units': 109, 'to_code': 'JPY', 'currency_code': 'USD', 'nanos': 990000000}
+2026-11-30T03:12:39.025764400Z Tool Result: {'currency_code': 'JPY', 'units': 12297, 'nanos': 864661691}
+2026-11-30T03:12:39.025860130Z Selected Tool: convert_currency
+2026-11-30T03:12:39.025868190Z Arguments: {'to_code': 'JPY', 'nanos': 490000000, 'currency_code': 'USD', 'units': 18}
+2026-11-30T03:12:39.032293931Z Tool Result: {'currency_code': 'JPY', 'units': 2067, 'nanos': 347191568}
+2026-11-30T03:12:39.032414151Z Selected Tool: convert_currency
+2026-11-30T03:12:39.032423751Z Arguments: {'to_code': 'JPY', 'currency_code': 'USD', 'nanos': 990000000, 'units': 8}
+2026-11-30T03:12:39.043441301Z Tool Result: {'currency_code': 'JPY', 'units': 1005, 'nanos': 162317560}
+2026-11-30T03:12:39.043552041Z [Iteration 4] Gemini Decision
+2026-11-30T03:12:42.240770958Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 3, "api_calls": 1, "input_tokens": 1065, "output_tokens": 174, "thinking_tokens": 288, "cached_tokens": null, "total_tokens": 1527}
+2026-11-30T03:12:42.240837538Z Selected Tool: convert_currency
+2026-11-30T03:12:42.240843778Z Arguments: {'currency_code': 'USD', 'to_code': 'CAD', 'nanos': 990000000, 'units': 24}
+2026-11-30T03:12:42.246570128Z Tool Result: {'currency_code': 'CAD', 'units': 33, 'nanos': 440842105}
+2026-11-30T03:12:42.247347609Z Selected Tool: convert_currency
+2026-11-30T03:12:42.247375709Z Arguments: {'to_code': 'CAD', 'currency_code': 'USD', 'nanos': 990000000, 'units': 89}
+2026-11-30T03:12:42.252963399Z Tool Result: {'currency_code': 'CAD', 'units': 120, 'nanos': 421823972}
+2026-11-30T03:12:42.253364769Z Selected Tool: convert_currency
+2026-11-30T03:12:42.253379829Z Arguments: {'units': 5, 'to_code': 'CAD', 'nanos': 490000000, 'currency_code': 'USD'}
+2026-11-30T03:12:42.259511850Z Tool Result: {'currency_code': 'CAD', 'units': 7, 'nanos': 346547545}
+2026-11-30T03:12:42.259560130Z Selected Tool: convert_currency
+2026-11-30T03:12:42.259566330Z Arguments: {'currency_code': 'USD', 'nanos': 990000000, 'units': 8, 'to_code': 'CAD'}
+2026-11-30T03:12:42.265256621Z Tool Result: {'currency_code': 'CAD', 'units': 12, 'nanos': 30138876}
+2026-11-30T03:12:42.265415901Z [Iteration 4] Gemini Decision
+2026-11-30T03:12:42.565094699Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 4, "api_calls": 1, "input_tokens": 1476, "output_tokens": 134, "thinking_tokens": 427, "cached_tokens": null, "total_tokens": 2037}
+2026-11-30T03:12:42.565155219Z Selected Tool: convert_currency
+2026-11-30T03:12:42.565162369Z Arguments: {'units': 879, 'to_code': 'JPY', 'nanos': 920000000, 'currency_code': 'USD'}
+2026-11-30T03:12:42.571260650Z Tool Result: {'currency_code': 'JPY', 'units': 98382, 'nanos': 917293276}
+2026-11-30T03:12:42.571644800Z Selected Tool: convert_currency
+2026-11-30T03:12:42.571701900Z Arguments: {'nanos': 470000000, 'units': 55, 'currency_code': 'USD', 'to_code': 'JPY'}
+2026-11-30T03:12:42.578963060Z Tool Result: {'currency_code': 'JPY', 'units': 6202, 'nanos': 41574577}
+2026-11-30T03:12:42.579176111Z Selected Tool: convert_currency
+2026-11-30T03:12:42.579216571Z Arguments: {'to_code': 'JPY', 'currency_code': 'USD', 'nanos': 380000000, 'units': 944}
+2026-11-30T03:12:42.584638221Z Tool Result: {'currency_code': 'JPY', 'units': 105590, 'nanos': 121185288}
+2026-11-30T03:12:42.585291071Z [Iteration 5] Gemini Decision
+2026-11-30T03:12:46.694527315Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 4, "api_calls": 1, "input_tokens": 1570, "output_tokens": 224, "thinking_tokens": 385, "cached_tokens": null, "total_tokens": 2179}
+2026-11-30T03:12:46.694639625Z Selected Tool: convert_currency
+2026-11-30T03:12:46.694649035Z Arguments: {'currency_code': 'USD', 'to_code': 'CAD', 'nanos': 910000000, 'units': 224}
+2026-11-30T03:12:46.700224086Z Tool Result: {'currency_code': 'CAD', 'units': 300, 'nanos': 967578947}
+2026-11-30T03:12:46.700306496Z Selected Tool: convert_currency
+2026-11-30T03:12:46.700312416Z Arguments: {'units': 179, 'currency_code': 'USD', 'nanos': 980000000, 'to_code': 'CAD'}
+2026-11-30T03:12:46.705640956Z Tool Result: {'currency_code': 'CAD', 'units': 240, 'nanos': 843647943}
+2026-11-30T03:12:46.705702446Z Selected Tool: convert_currency
+2026-11-30T03:12:46.705708606Z Arguments: {'currency_code': 'USD', 'nanos': 430000000, 'units': 38, 'to_code': 'CAD'}
+2026-11-30T03:12:46.711061287Z Tool Result: {'currency_code': 'CAD', 'units': 51, 'nanos': 425832818}
+2026-11-30T03:12:46.711311797Z Selected Tool: convert_currency
+2026-11-30T03:12:46.711323527Z Arguments: {'units': 443, 'nanos': 320000000, 'to_code': 'CAD', 'currency_code': 'USD'}
+2026-11-30T03:12:46.719539557Z Tool Result: {'currency_code': 'CAD', 'units': 593, 'nanos': 237059708}
+2026-11-30T03:12:46.719593137Z Selected Tool: convert_currency
+2026-11-30T03:12:46.719600057Z Arguments: {'nanos': 310000000, 'units': 452, 'currency_code': 'USD', 'to_code': 'CAD'}
+2026-11-30T03:12:46.727035538Z Tool Result: {'currency_code': 'CAD', 'units': 605, 'nanos': 267198585}
+2026-11-30T03:12:46.727436268Z [Iteration 5] Gemini Decision
+2026-11-30T03:12:48.418367140Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 5, "api_calls": 1, "input_tokens": 2078, "output_tokens": 526, "thinking_tokens": 603, "cached_tokens": null, "total_tokens": 3207}
+2026-11-30T03:12:49.441804769Z Checkout evaluation: {'execution_id': 'dbae978c-87f8-4a92-8a4f-dbd81e0ce130', 'criteria': {'C1': True, 'C2': True, 'C3': True, 'C4': True, 'D1': True, 'D2': True, 'D3': True, 'D4': True, 'D5': True, 'D6': True}, 'correctness': True, 'data_consistency': True, 'du_coverage': 100.0, 'covered_du_pairs': ['DU-01', 'DU-02', 'DU-03', 'DU-04', 'DU-05', 'DU-06', 'DU-07']}
+2026-11-30T03:12:49.441862889Z [Checkout] Order completed
+2026-11-30T03:12:49.441868859Z {"event": "checkout_request_completed", "request_id": "b2ecf125-72c6-4c18-92c7-4dc6452440da", "version": "v2", "method": "PlaceOrder", "status": "OK", "latency_ms": 20045.369413001026}
+2026-11-30T03:12:53.845056391Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 5, "api_calls": 1, "input_tokens": 2238, "output_tokens": 446, "thinking_tokens": 588, "cached_tokens": null, "total_tokens": 3272}
+2026-11-30T03:12:54.187110213Z [PlaceOrder] user_id=0efd6867-0ff5-4c9a-bdbe-1faa5a7e2fc6
+2026-11-30T03:12:54.417077566Z [Iteration 1] Gemini Decision
+2026-11-30T03:12:54.937585505Z Checkout evaluation: {'execution_id': 'f9bf933a-2e51-4d33-aa21-fde92abc15da', 'criteria': {'C1': True, 'C2': True, 'C3': True, 'C4': True, 'D1': True, 'D2': True, 'D3': True, 'D4': True, 'D5': True, 'D6': True}, 'correctness': True, 'data_consistency': True, 'du_coverage': 100.0, 'covered_du_pairs': ['DU-01', 'DU-02', 'DU-03', 'DU-04', 'DU-05', 'DU-06', 'DU-07']}
+2026-11-30T03:12:54.937650836Z [Checkout] Order completed
+2026-11-30T03:12:54.937656605Z {"event": "checkout_request_completed", "request_id": "bad36e74-b864-4017-a1bb-359f26be9924", "version": "v2", "method": "PlaceOrder", "status": "OK", "latency_ms": 20942.688879000343}
+2026-11-30T03:12:56.477182953Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 1, "api_calls": 1, "input_tokens": 361, "output_tokens": 46, "thinking_tokens": 220, "cached_tokens": null, "total_tokens": 627}
+2026-11-30T03:12:56.477258993Z Selected Tool: get_cart
+2026-11-30T03:12:56.477265673Z Arguments: {'user_id': '0efd6867-0ff5-4c9a-bdbe-1faa5a7e2fc6'}
+2026-11-30T03:12:56.483008924Z Tool Result: {'user_id': '0efd6867-0ff5-4c9a-bdbe-1faa5a7e2fc6', 'items': [{'product_id': '9SIQT8TOJO', 'quantity': 5}]}
+2026-11-30T03:12:56.483533994Z [Iteration 2] Gemini Decision
+2026-11-30T03:12:58.233000621Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 2, "api_calls": 1, "input_tokens": 672, "output_tokens": 103, "thinking_tokens": 56, "cached_tokens": null, "total_tokens": 831}
+2026-11-30T03:12:58.233060232Z Selected Tool: get_product
+2026-11-30T03:12:58.233067141Z Arguments: {'product_id': '9SIQT8TOJO'}
+2026-11-30T03:12:58.243666882Z Tool Result: {'product_id': '9SIQT8TOJO', 'name': 'Bamboo Glass Jar', 'description': 'This bamboo glass jar can hold 57 oz (1.7 l) and is perfect for any kitchen.', 'price_usd': {'currency_code': 'USD', 'units': 5, 'nanos': 490000000}}
+2026-11-30T03:12:58.243927782Z Selected Tool: get_shipping_quote
+2026-11-30T03:12:58.243965542Z Arguments: {'items': [{'product_id': '9SIQT8TOJO', 'quantity': 5}], 'address': {'street_address': '648 Foster Stravenue', 'country': 'Trinidad and Tobago', 'state': 'IN', 'zip_code': 84312, 'city': 'North Laurenland'}}
+2026-11-30T03:12:58.248704743Z Tool Result: {'currency_code': 'USD', 'units': 8, 'nanos': 990000000}
+2026-11-30T03:12:58.249444393Z [Iteration 3] Gemini Decision
+2026-11-30T03:13:01.814612395Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 3, "api_calls": 1, "input_tokens": 886, "output_tokens": 86, "thinking_tokens": 361, "cached_tokens": null, "total_tokens": 1333}
+2026-11-30T03:13:01.814668225Z Selected Tool: convert_currency
+2026-11-30T03:13:01.814673815Z Arguments: {'to_code': 'JPY', 'currency_code': 'USD', 'units': 5, 'nanos': 490000000}
+2026-11-30T03:13:01.823558236Z Tool Result: {'currency_code': 'JPY', 'units': 613, 'nanos': 831048235}
+2026-11-30T03:13:01.823713046Z Selected Tool: convert_currency
+2026-11-30T03:13:01.823722916Z Arguments: {'currency_code': 'USD', 'to_code': 'JPY', 'units': 8, 'nanos': 990000000}
+2026-11-30T03:13:01.828886617Z Tool Result: {'currency_code': 'JPY', 'units': 1005, 'nanos': 162317560}
+2026-11-30T03:13:01.829013877Z [Iteration 4] Gemini Decision
+2026-11-30T03:13:03.404989757Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 4, "api_calls": 1, "input_tokens": 1358, "output_tokens": 44, "thinking_tokens": 37, "cached_tokens": null, "total_tokens": 1439}
+2026-11-30T03:13:03.405116137Z Selected Tool: convert_currency
+2026-11-30T03:13:03.405127477Z Arguments: {'currency_code': 'USD', 'units': 27, 'nanos': 450000000, 'to_code': 'JPY'}
+2026-11-30T03:13:03.412529068Z Tool Result: {'currency_code': 'JPY', 'units': 3069, 'nanos': 155241049}
+2026-11-30T03:13:03.412829748Z [Iteration 5] Gemini Decision
+2026-11-30T03:13:05.639425782Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 5, "api_calls": 1, "input_tokens": 1452, "output_tokens": 44, "thinking_tokens": 247, "cached_tokens": null, "total_tokens": 1743}
+2026-11-30T03:13:05.639540682Z Selected Tool: convert_currency
+2026-11-30T03:13:05.639554022Z Arguments: {'nanos': 440000000, 'currency_code': 'USD', 'units': 36, 'to_code': 'JPY'}
+2026-11-30T03:13:05.645448012Z Tool Result: {'currency_code': 'JPY', 'units': 4074, 'nanos': 317558609}
+2026-11-30T03:13:05.645558132Z [Iteration 6] Gemini Decision
+2026-11-30T03:13:09.852991366Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 6, "api_calls": 1, "input_tokens": 1756, "output_tokens": 424, "thinking_tokens": 203, "cached_tokens": null, "total_tokens": 2383}
+2026-11-30T03:13:11.021199938Z Checkout evaluation: {'execution_id': '625ff95e-d170-49c2-8a9b-3583ec59b9ed', 'criteria': {'C1': True, 'C2': True, 'C3': True, 'C4': True, 'D1': True, 'D2': True, 'D3': True, 'D4': True, 'D5': True, 'D6': True}, 'correctness': True, 'data_consistency': True, 'du_coverage': 100.0, 'covered_du_pairs': ['DU-01', 'DU-02', 'DU-03', 'DU-04', 'DU-05', 'DU-06', 'DU-07']}
+2026-11-30T03:13:11.021258908Z [Checkout] Order completed
+2026-11-30T03:13:11.021267188Z {"event": "checkout_request_completed", "request_id": "809dbe6c-9a6a-4953-bf7b-9e26e9a7a10a", "version": "v2", "method": "PlaceOrder", "status": "OK", "latency_ms": 16834.0565949984}
+2026-11-30T03:13:36.863871996Z [PlaceOrder] user_id=2c4c94f0-2f48-4d17-a173-8cffa34d60db
+2026-11-30T03:13:37.093713238Z [Iteration 1] Gemini Decision
+2026-11-30T03:13:38.910940712Z [PlaceOrder] user_id=8e079cb7-1865-446b-8b85-ee3b407931a0
+2026-11-30T03:13:39.023953763Z [Iteration 1] Gemini Decision
+2026-11-30T03:13:39.395732179Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 1, "api_calls": 1, "input_tokens": 360, "output_tokens": 50, "thinking_tokens": 219, "cached_tokens": null, "total_tokens": 629}
+2026-11-30T03:13:39.395795628Z Selected Tool: get_cart
+2026-11-30T03:13:39.395804308Z Arguments: {'user_id': '2c4c94f0-2f48-4d17-a173-8cffa34d60db'}
+2026-11-30T03:13:39.402092579Z Tool Result: {'user_id': '2c4c94f0-2f48-4d17-a173-8cffa34d60db', 'items': [{'product_id': 'LS4PSXUNUM', 'quantity': 5}]}
+2026-11-30T03:13:39.402236499Z [Iteration 2] Gemini Decision
+2026-11-30T03:13:41.097113572Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 2, "api_calls": 1, "input_tokens": 678, "output_tokens": 101, "thinking_tokens": 92, "cached_tokens": null, "total_tokens": 871}
+2026-11-30T03:13:41.097188432Z Selected Tool: get_product
+2026-11-30T03:13:41.097208682Z Arguments: {'product_id': 'LS4PSXUNUM'}
+2026-11-30T03:13:41.112536873Z Tool Result: {'product_id': 'LS4PSXUNUM', 'name': 'Salt & Pepper Shakers', 'description': 'Add some flavor to your kitchen.', 'price_usd': {'currency_code': 'USD', 'units': 18, 'nanos': 490000000}}
+2026-11-30T03:13:41.112594133Z Selected Tool: get_shipping_quote
+2026-11-30T03:13:41.112602233Z Arguments: {'address': {'city': 'Michelleside', 'zip_code': 56631, 'street_address': '66735 Jamie Landing', 'state': 'MT', 'country': 'Chad'}, 'items': [{'product_id': 'LS4PSXUNUM', 'quantity': 5}]}
+2026-11-30T03:13:41.131065365Z Tool Result: {'currency_code': 'USD', 'units': 8, 'nanos': 990000000}
+2026-11-30T03:13:41.131169135Z [Iteration 3] Gemini Decision
+2026-11-30T03:13:41.527223873Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 1, "api_calls": 1, "input_tokens": 368, "output_tokens": 51, "thinking_tokens": 200, "cached_tokens": null, "total_tokens": 619}
+2026-11-30T03:13:41.527260373Z Selected Tool: get_cart
+2026-11-30T03:13:41.527266373Z Arguments: {'user_id': '8e079cb7-1865-446b-8b85-ee3b407931a0'}
+2026-11-30T03:13:41.545166755Z Tool Result: {'user_id': '8e079cb7-1865-446b-8b85-ee3b407931a0', 'items': [{'product_id': 'L9ECAV7KIM', 'quantity': 14}, {'product_id': '1YMWWN1N4O', 'quantity': 6}, {'product_id': '0PUK6V6EV0', 'quantity': 9}, {'product_id': '6E92ZMYYFZ', 'quantity': 2}]}
+2026-11-30T03:13:41.545263275Z [Iteration 2] Gemini Decision
+2026-11-30T03:13:43.562253678Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 3, "api_calls": 1, "input_tokens": 913, "output_tokens": 87, "thinking_tokens": 180, "cached_tokens": null, "total_tokens": 1180}
+2026-11-30T03:13:43.562328338Z Selected Tool: convert_currency
+2026-11-30T03:13:43.562334358Z Arguments: {'to_code': 'CAD', 'currency_code': 'USD', 'nanos': 490000000, 'units': 18}
+2026-11-30T03:13:43.597688222Z Tool Result: {'currency_code': 'CAD', 'units': 24, 'nanos': 742743919}
+2026-11-30T03:13:43.597887691Z Selected Tool: convert_currency
+2026-11-30T03:13:43.597912132Z Arguments: {'currency_code': 'USD', 'to_code': 'CAD', 'nanos': 990000000, 'units': 8}
+2026-11-30T03:13:43.604946132Z Tool Result: {'currency_code': 'CAD', 'units': 12, 'nanos': 30138876}
+2026-11-30T03:13:43.605077082Z [Iteration 4] Gemini Decision
+2026-11-30T03:13:43.978889738Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 2, "api_calls": 1, "input_tokens": 711, "output_tokens": 245, "thinking_tokens": 115, "cached_tokens": null, "total_tokens": 1071}
+2026-11-30T03:13:43.978987298Z Selected Tool: get_product
+2026-11-30T03:13:43.978995118Z Arguments: {'product_id': 'L9ECAV7KIM'}
+2026-11-30T03:13:43.986286568Z Tool Result: {'product_id': 'L9ECAV7KIM', 'name': 'Loafers', 'description': 'A neat addition to your summer wardrobe.', 'price_usd': {'currency_code': 'USD', 'units': 89, 'nanos': 990000000}}
+2026-11-30T03:13:43.986390799Z Selected Tool: get_product
+2026-11-30T03:13:43.986398399Z Arguments: {'product_id': '1YMWWN1N4O'}
+2026-11-30T03:13:43.994106100Z Tool Result: {'product_id': '1YMWWN1N4O', 'name': 'Watch', 'description': 'This gold-tone stainless steel watch will work with most of your outfits.', 'price_usd': {'currency_code': 'USD', 'units': 109, 'nanos': 990000000}}
+2026-11-30T03:13:43.994187629Z Selected Tool: get_product
+2026-11-30T03:13:43.994194900Z Arguments: {'product_id': '0PUK6V6EV0'}
+2026-11-30T03:13:44.002130390Z Tool Result: {'product_id': '0PUK6V6EV0', 'name': 'Candle Holder', 'description': 'This small but intricate candle holder is an excellent gift.', 'price_usd': {'currency_code': 'USD', 'units': 18, 'nanos': 990000000}}
+2026-11-30T03:13:44.002187270Z Selected Tool: get_product
+2026-11-30T03:13:44.002192460Z Arguments: {'product_id': '6E92ZMYYFZ'}
+2026-11-30T03:13:44.007679171Z Tool Result: {'product_id': '6E92ZMYYFZ', 'name': 'Mug', 'description': 'A simple mug with a mustard interior.', 'price_usd': {'currency_code': 'USD', 'units': 8, 'nanos': 990000000}}
+2026-11-30T03:13:44.007822621Z Selected Tool: get_shipping_quote
+2026-11-30T03:13:44.007876431Z Arguments: {'address': {'country': 'Honduras', 'state': 'NY', 'city': 'East Jameshaven', 'zip_code': 90954, 'street_address': '6372 Gardner Causeway Apt. 341'}, 'items': [{'product_id': 'L9ECAV7KIM', 'quantity': 14}, {'product_id': '1YMWWN1N4O', 'quantity': 6}, {'product_id': '0PUK6V6EV0', 'quantity': 9}, {'product_id': '6E92ZMYYFZ', 'quantity': 2}]}
+2026-11-30T03:13:44.014362702Z Tool Result: {'currency_code': 'USD', 'units': 8, 'nanos': 990000000}
+2026-11-30T03:13:44.014437351Z [Iteration 3] Gemini Decision
+2026-11-30T03:13:46.769908936Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 3, "api_calls": 1, "input_tokens": 1241, "output_tokens": 176, "thinking_tokens": 285, "cached_tokens": null, "total_tokens": 1702}
+2026-11-30T03:13:46.769987996Z Selected Tool: convert_currency
+2026-11-30T03:13:46.769998146Z Arguments: {'units': 89, 'currency_code': 'USD', 'to_code': 'GBP', 'nanos': 990000000}
+2026-11-30T03:13:46.775201526Z Tool Result: {'currency_code': 'GBP', 'units': 68, 'nanos': 433793012}
+2026-11-30T03:13:46.775244256Z Selected Tool: convert_currency
+2026-11-30T03:13:46.775277576Z Arguments: {'units': 109, 'currency_code': 'USD', 'nanos': 990000000, 'to_code': 'GBP'}
+2026-11-30T03:13:46.780760427Z Tool Result: {'currency_code': 'GBP', 'units': 83, 'nanos': 642992481}
+2026-11-30T03:13:46.780844907Z Selected Tool: convert_currency
+2026-11-30T03:13:46.780853957Z Arguments: {'units': 18, 'nanos': 990000000, 'to_code': 'GBP', 'currency_code': 'USD'}
+2026-11-30T03:13:46.786546907Z Tool Result: {'currency_code': 'GBP', 'units': 14, 'nanos': 441134896}
+2026-11-30T03:13:46.786647907Z Selected Tool: convert_currency
+2026-11-30T03:13:46.786661967Z Arguments: {'nanos': 990000000, 'units': 8, 'to_code': 'GBP', 'currency_code': 'USD'}
+2026-11-30T03:13:46.792251528Z Tool Result: {'currency_code': 'GBP', 'units': 6, 'nanos': 836535161}
+2026-11-30T03:13:46.792318158Z [Iteration 4] Gemini Decision
+2026-11-30T03:13:46.960440624Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 4, "api_calls": 1, "input_tokens": 1201, "output_tokens": 44, "thinking_tokens": 351, "cached_tokens": null, "total_tokens": 1596}
+2026-11-30T03:13:46.960516654Z Selected Tool: convert_currency
+2026-11-30T03:13:46.960526624Z Arguments: {'nanos': 450000000, 'to_code': 'CAD', 'units': 92, 'currency_code': 'USD'}
+2026-11-30T03:13:46.965773234Z Tool Result: {'currency_code': 'CAD', 'units': 123, 'nanos': 713719593}
+2026-11-30T03:13:46.965870545Z [Iteration 5] Gemini Decision
+2026-11-30T03:13:48.792992720Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 5, "api_calls": 1, "input_tokens": 1608, "output_tokens": 45, "thinking_tokens": 92, "cached_tokens": null, "total_tokens": 1745}
+2026-11-30T03:13:48.793049220Z Selected Tool: convert_currency
+2026-11-30T03:13:48.793059320Z Arguments: {'to_code': 'CAD', 'nanos': 440000000, 'currency_code': 'USD', 'units': 101}
+2026-11-30T03:13:48.799197960Z Tool Result: {'currency_code': 'CAD', 'units': 135, 'nanos': 743858470}
+2026-11-30T03:13:48.799331160Z [Iteration 6] Gemini Decision
+2026-11-30T03:13:53.072741980Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 6, "api_calls": 1, "input_tokens": 1757, "output_tokens": 367, "thinking_tokens": 73, "cached_tokens": null, "total_tokens": 2197}
+2026-11-30T03:13:54.229955571Z Checkout evaluation: {'execution_id': '2d5fc312-2051-48b4-bd63-41677f2a87a1', 'criteria': {'C1': True, 'C2': True, 'C3': True, 'C4': True, 'D1': True, 'D2': True, 'D3': True, 'D4': True, 'D5': True, 'D6': True}, 'correctness': True, 'data_consistency': True, 'du_coverage': 100.0, 'covered_du_pairs': ['DU-01', 'DU-02', 'DU-03', 'DU-04', 'DU-05', 'DU-06', 'DU-07']}
+2026-11-30T03:13:54.230007351Z [Checkout] Order completed
+2026-11-30T03:13:54.230015491Z {"event": "checkout_request_completed", "request_id": "c6b5bec6-30d7-4502-bc90-c74655edbd5a", "version": "v2", "method": "PlaceOrder", "status": "OK", "latency_ms": 17366.213335000793}
+2026-11-30T03:13:54.538507911Z {"event": "gemini_model_usage", "version": "v2", "model": "gemini-3.8-flash", "iteration": 4, "api_calls": 1, "input_tokens": 1745, "output_tokens": 582, "thinking_tokens": 474, "cached_tokens": null, "total_tokens": 2801}
+2026-11-30T03:13:55.727621695Z Checkout evaluation: {'execution_id': '6f8d325e-c10c-46d7-9afe-f316a7e21f57', 'criteria': {'C1': True, 'C2': True, 'C3': True, 'C4': True, 'D1': True, 'D2': True, 'D3': True, 'D4': True, 'D5': True, 'D6': True}, 'correctness': True, 'data_consistency': True, 'du_coverage': 100.0, 'covered_du_pairs': ['DU-01', 'DU-02', 'DU-03', 'DU-04', 'DU-05', 'DU-06', 'DU-07']}
+2026-11-30T03:13:55.727689155Z [Checkout] Order completed
+2026-11-30T03:13:55.727771795Z {"event": "checkout_request_completed", "request_id": "215a2b21-c326-4f5d-bd21-628b3866ac9f", "version": "v2", "method": "PlaceOrder", "status": "OK", "latency_ms": 16816.703972999676}

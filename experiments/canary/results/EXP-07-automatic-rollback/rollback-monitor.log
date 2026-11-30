@@ -1,0 +1,65 @@
+Checkout error rate monitor started.
+Error rate threshold: 1%
+Total=1 | Failed=0 | Error Rate=0.00%
+Total=2 | Failed=1 | Error Rate=50.00%
+Error rate threshold violated.
+Triggering automatic rollback...
+Emergency rollback safety check passed.
+Rolling back to Checkout v1...
+Envoy service selector verified.
+deployment.apps/checkoutservice scaled
+deployment "checkoutservice" successfully rolled out
+Target v2 fault injection percentage: 0%
+Fault injection configuration updated successfully.
+Target v1 traffic weight: 100%
+Target v2 traffic weight: 0%
+Envoy routing weights updated successfully.
+Updating Envoy ConfigMap...
+configmap/checkout-envoy-config configured
+Restarting Envoy...
+deployment.apps/checkout-envoy restarted
+Waiting for deployment "checkout-envoy" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "checkout-envoy" rollout to finish: 1 old replicas are pending termination...
+deployment "checkout-envoy" successfully rolled out
+Restarting Frontend...
+deployment.apps/frontend restarted
+Waiting for deployment "frontend" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "frontend" rollout to finish: 1 old replicas are pending termination...
+deployment "frontend" successfully rolled out
+Envoy configuration reloaded successfully.
+Rollback configuration applied.
+===== Deployment Status =====
+NAME               READY   UP-TO-DATE   AVAILABLE   AGE
+checkoutservice    1/1     1            1           15d
+checkoutagent-v2   1/1     1            1           15d
+checkout-envoy     1/1     1            1           167m
+frontend           1/1     1            1           15d
+loadgenerator      1/1     1            1           15d
+===== Service Selector =====
+{"app":"checkout-envoy"}
+===== Envoy Routing Weights (Mounted Configuration) =====
+                            weighted_clusters:
+                              clusters:
+                                - name: checkout_v1
+                                  weight: 100
+
+                                - name: checkout_v2
+                                  weight: 0
+===== Fault Injection Configuration =====
+                                      abort:
+                                        grpc_status: 14
+                                        percentage:
+                                          numerator: 0
+                                          denominator: HUNDRED
+--
+                      abort:
+                        grpc_status: 14
+                        percentage:
+                          numerator: 0
+                          denominator: HUNDRED
+===== Service Endpoints =====
+NAME                       ADDRESSTYPE   PORTS   ENDPOINTS     AGE
+checkoutservice-9zwvj      IPv4          5050    10.48.0.38    15d
+checkoutservice-v1-qvj4r   IPv4          5050    10.48.0.172   170m
+checkoutservice-v2-bkhql   IPv4          5050    10.48.0.175   170m
+Automatic rollback completed.
