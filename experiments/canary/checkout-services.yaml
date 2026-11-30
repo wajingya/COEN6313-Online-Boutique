@@ -1,0 +1,29 @@
+# Dedicated Service for Checkout v1.
+apiVersion: v1
+kind: Service
+metadata:
+  name: checkoutservice-v1
+  namespace: default
+spec:
+  type: ClusterIP
+  selector:
+    app: checkoutservice
+  ports:
+    - name: grpc
+      port: 5050
+      targetPort: 5050
+---
+# Dedicated Service for Checkout v2.
+apiVersion: v1
+kind: Service
+metadata:
+  name: checkoutservice-v2
+  namespace: default
+spec:
+  type: ClusterIP
+  selector:
+    app: checkoutagent-v2
+  ports:
+    - name: grpc
+      port: 5050
+      targetPort: 5050

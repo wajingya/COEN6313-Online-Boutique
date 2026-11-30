@@ -1,0 +1,112 @@
+static_resources:
+  listeners:
+    - name: checkout_listener
+      address:
+        socket_address:
+          address: 0.0.0.0
+          port_value: 5050
+      filter_chains:
+        - filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: checkout_grpc
+                codec_type: AUTO
+                # Record request outcomes for automatic rollback evaluation.
+                access_log:
+                  - name: envoy.access_loggers.stdout
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.access_loggers.stream.v3.StdoutAccessLog
+                      log_format:
+                        json_format:
+                          event: checkout_proxy_request
+                          timestamp: "%START_TIME%"
+                          request_id: "%REQ(X-REQUEST-ID)%"
+                          path: "%REQ(:PATH)%"
+                          http_status: "%RESPONSE_CODE%"
+                          grpc_status: "%GRPC_STATUS(NUMBER)%"
+                          response_flags: "%RESPONSE_FLAGS%"
+                          response_code_details: "%RESPONSE_CODE_DETAILS%"
+                          upstream_cluster: "%UPSTREAM_CLUSTER%"
+                          duration_ms: "%DURATION%"
+                route_config:
+                  name: checkout_route
+                  virtual_hosts:
+                    - name: checkout
+                      domains: ["*"]
+                      routes:
+                        - match:
+                            prefix: "/"
+                          route:
+                            timeout: 60s
+                            weighted_clusters:
+                              clusters:
+                                - name: checkout_v1
+                                  weight: 100
+
+                                - name: checkout_v2
+                                  weight: 0
+
+                                  # Apply fault injection only to requests routed to v2.
+                                  typed_per_filter_config:
+                                    envoy.filters.http.fault:
+                                      "@type": type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault
+                                      abort:
+                                        grpc_status: 14
+                                        percentage:
+                                          numerator: 0
+                                          denominator: HUNDRED
+                http_filters:
+                  # Inject controlled gRPC request failures.
+                  - name: envoy.filters.http.fault
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault
+                      abort:
+                        grpc_status: 14
+                        percentage:
+                          numerator: 0
+                          denominator: HUNDRED
+
+                  # Forward requests to the selected upstream cluster.
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+
+  clusters:
+    - name: checkout_v1
+      connect_timeout: 5s
+      type: STRICT_DNS
+      lb_policy: ROUND_ROBIN
+      typed_extension_protocol_options:
+        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+          explicit_http_config:
+            http2_protocol_options: {}
+      load_assignment:
+        cluster_name: checkout_v1
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: checkoutservice-v1.default.svc.cluster.local
+                      port_value: 5050
+
+    - name: checkout_v2
+      connect_timeout: 5s
+      type: STRICT_DNS
+      lb_policy: ROUND_ROBIN
+      typed_extension_protocol_options:
+        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+          explicit_http_config:
+            http2_protocol_options: {}
+      load_assignment:
+        cluster_name: checkout_v2
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: checkoutservice-v2.default.svc.cluster.local
+                      port_value: 5050

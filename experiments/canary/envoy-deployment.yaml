@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout-envoy
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: checkout-envoy
+  template:
+    metadata:
+      labels:
+        app: checkout-envoy
+    spec:
+      containers:
+        - name: envoy
+          image: envoyproxy/envoy:v1.35.0
+          args:
+            - "-c"
+            - "/etc/envoy/envoy.yaml"
+          ports:
+            - name: grpc
+              containerPort: 5050
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          readinessProbe:
+            tcpSocket:
+              port: 5050
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          volumeMounts:
+            - name: envoy-config
+              mountPath: /etc/envoy
+              readOnly: true
+      volumes:
+        - name: envoy-config
+          configMap:
+            name: checkout-envoy-config
