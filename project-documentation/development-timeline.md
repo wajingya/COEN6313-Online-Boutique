@@ -5,7 +5,8 @@
 **Project Option:** Option B — Google Online Boutique  
 **Development Approach:** Independent Development  
 **Project Proposal:** [Project Proposal](project-proposal.md)  
-**Technical Completion Target:** November 21, 2026
+**Technical Completion Target:** ~~November 21, 2026~~
+**Actual Technical Completion:** November 30, 2026
 **Final Presentation:** December 3, 2026
 
 ---
@@ -20,16 +21,16 @@ The development is organized into eight tasks, with each task divided into imple
 
 ### 1.1 Schedule Overview
 
-| Target Date | Tasks | Primary Objective |
+| Date / Period | Tasks | Primary Objective |
 |---|---|---|
-| **November 20, 2026** | **Task 7 — Cloud Monitoring** | Complete custom metric ingestion, v1/v2 operational metrics, Cloud Monitoring Dashboard, and monitoring documentation |
-| **November 20, 2026** | **Task 6 — Canary Configuration** | Configure shared Service routing, replica-based traffic stages, promotion/rollback procedures, and Canary deployment manual |
-| **November 20, 2026** | **Tasks 6–7 — Pilot Testing** | Validate workload generation, actual traffic distribution, metric collection, and Gemini API usage |
-| **November 21, 2026** | **Tasks 6–7 — Canary Experiments** | Execute baseline, three canary stages, full promotion, and rollback under comparable workloads |
-| **November 21, 2026** | **Task 7 — Cost & Technical Verification** | Complete cost comparison, security review, technical verification, and experimental documentation |
-| **November 27–28, 2026** | **Task 8 — Final Deliverables** | Prepare IEEE Report, presentation slides, backup demo, and submission package |
-| **December 1–2, 2026** | **Final Review & Buffer** | Complete outstanding corrections, submission checks, and presentation rehearsal |
-| **December 3, 2026** | **Task 8 — Final Presentation & Submission** | Deliver the final project presentation and complete the required submission |
+| September–October 2026 | Tasks 1–2 | Project planning, independent repository setup, and baseline cloud deployment |
+| October–November 2026 | Task 3 | Checkout Agent v2 implementation and local verification |
+| November 14–16, 2026 | Task 4 | MongoDB integration, execution persistence, invariant checking, and DU-pair instrumentation |
+| Mid–Late November 2026 | Task 5 | Docker containerization, Artifact Registry, and GKE deployment verification |
+| November 29–30, 2026 | Task 6 | Envoy-based canary routing, fault injection, and automatic rollback |
+| November 29–30, 2026 | Task 7 | Monitoring dashboard, baseline and canary experiments, cost comparison, and technical verification |
+| November 30–December 2, 2026 | Task 8 | Final report, presentation slides, demo preparation, and submission package |
+| December 3, 2026 | Task 8 | Final presentation, live demonstration, and submission |
 
 ---
 
@@ -94,7 +95,9 @@ The development is organized into eight tasks, with each task divided into imple
 
 **Objective:** Implement a functional AI agent version of the Checkout Service while preserving the existing gRPC API.
 
-**Selected Technologies:** Python, gRPC, Gemini 2.5 Flash, Google Gen AI SDK, Python Tools.
+**Selected Technologies:** Python, gRPC,
+~~Gemini 2.5 Flash~~ Gemini 3.8 Flash,
+Google Gen AI SDK, Python Tools.
 
 #### Implementation Steps
 
@@ -102,7 +105,7 @@ The development is organized into eight tasks, with each task divided into imple
 - [x] Step 3.2 — Configure the Python environment and dependencies.
 - [x] Step 3.3 — Generate Python gRPC stubs from the existing Protobuf definitions.
 - [x] Step 3.4 — Implement the Checkout Agent v2 gRPC server.
-- [x] Step 3.5 — Integrate ~~Gemini 2.5 Flash~~(Use another Gemini Model).
+- [x] Step 3.5 — Integrate ~~Gemini 2.5 Flash~~ Gemini 3.8 Flash through Vertex AI.
 - [x] Step 3.6 — Reuse and verify the existing `get_cart()` tool.
 - [x] Step 3.7 — Implement the remaining required backend gRPC tools.
 - [x] Step 3.8 — Implement Function Declarations and the Tool Dispatcher.
@@ -164,7 +167,7 @@ The development is organized into eight tasks, with each task divided into imple
 
 **Objective:** Deploy the completed Checkout Agent v2 alongside Checkout v1 on GKE.
 
-**Selected Technologies:** Docker, Artifact Registry, GKE Autopilot, Kubernetes YAML, Secret Manager.
+**Selected Technologies:** Docker, Artifact Registry, GKE Autopilot, Kubernetes YAML, ~~Secret Manager~~ Kubernetes Secrets, Workload Identity Federation.
 
 #### Implementation Steps
 
@@ -180,6 +183,10 @@ The development is organized into eight tasks, with each task divided into imple
 - [x] Step 5.10 — Verify Checkout v1 and v2 deployment compatibility.
 - [x] Step 5.11 — Verify Checkout Agent v2 through Frontend Checkout and manual gRPC integration testing.
 - [x] Step 5.12 — Record GKE deployment, MongoDB persistence, and evaluation evidence.
+- [x] Step 5.13 — Rebuild Checkout Agent v2 as Docker Image v6 with the final monitoring instrumentation.
+- [x] Step 5.14 — Push Docker Image v6 to Artifact Registry.
+- [x] Step 5.15 — Deploy Docker Image v6 to GKE and verify its functionality.
+- [x] Step 5.16 — Freeze Docker Image v6 for the formal performance experiments.
 
 #### Acceptance Criteria
 
@@ -195,11 +202,11 @@ The development is organized into eight tasks, with each task divided into imple
 - [x] Configure Monitoring Metric Writer permissions.
 - [x] Implement the initial Checkout Agent v2 Metrics Exporter.
 - [x] Register three custom metric descriptors for Correctness, Data Consistency, and DU-pair Coverage.
-- [ ] Verify actual Cloud Monitoring time-series data ingestion.
-- [ ] Configure and validate the Cloud Monitoring Dashboard.
+- [x] Verify actual Cloud Monitoring time-series data ingestion.
+- [x] Configure and validate the Cloud Monitoring Dashboard.
 - [x] Configure GitHub Actions for automated Python tests.
 - [x] Verify successful GitHub Actions CI execution.
-- [ ] Record and analyze cloud deployment costs.
+- [x] Record and analyze cloud deployment costs.
 
 ---
 
@@ -207,57 +214,93 @@ The development is organized into eight tasks, with each task divided into imple
 
 ### Task 6 — Canary Traffic Splitting
 
-**Objective:** Implement configurable traffic distribution between Checkout v1 and Checkout v2.
+**Objective:** Implement configurable traffic distribution
+and rollback between Checkout v1 and Checkout v2.
 
-**Selected Technologies:** Kubernetes Service, Deployments and Replica-Based Routing.
+**Selected Technologies:** Kubernetes Services,
+Deployments, ~~Replica-Based Routing~~, Envoy Proxy,
+Weighted gRPC Routing, Bash, and Python.
+
+**Design Revision:**
+
+~~Use Kubernetes replica ratios to distribute checkout
+traffic between v1 and v2.~~
+
+Replica-based routing was implemented and tested but
+did not provide reliable per-request traffic distribution
+because of persistent gRPC connections.
+
+Envoy was introduced as the routing facade to implement
+weighted request routing without modifying the original
+Frontend or Checkout Service API.
 
 #### Implementation Steps
 
-- [ ] Step 6.1 — Configure the shared Checkout Kubernetes Service.
-- [ ] Step 6.2 — Configure v1/v2 Pod labels and Service selectors.
-- [ ] Step 6.3 — Verify requests can reach both versions.
-- [ ] Step 6.4 — Define the three canary stages.
-- [ ] Step 6.5 — Configure replica-based traffic distribution.
-- [ ] Step 6.6 — Measure actual traffic distribution.
-- [ ] Step 6.7 — Define Promotion and Rollback procedures.
-- [ ] Step 6.8 — Demonstrate traffic promotion.
-- [ ] Step 6.9 — Demonstrate rollback to Checkout v1.
-- [ ] Step 6.10 — Record routing configuration and test evidence.
+- [x] Step 6.1 — Configure the shared Checkout Kubernetes Service.
+- [x] Step 6.2 — Configure v1/v2 Pod labels and Service selectors.
+- [x] Step 6.3 — Verify requests can reach both versions.
+- [x] Step 6.4 — Define the three canary stages.
+- [x] Step 6.5 — ~~Configure replica-based traffic distribution.~~ Implement Envoy-based weighted gRPC routing.
+- [x] Step 6.6 — Measure actual traffic distribution.
+- [x] Step 6.7 — Implement the Bash-based Canary Controller.
+- [x] Step 6.8 — Verify incremental traffic promotion and controlled 100% v2 evaluation.
+- [x] Step 6.9 — Implement and verify manual rollback.
+- [x] Step 6.10 — Implement Envoy-based fault injection.
+- [x] Step 6.11 — Implement the Python-based Automatic Rollback Monitor.
+- [x] Step 6.12 — Verify automatic rollback through fault injection.
+- [x] Step 6.13 — Record routing configurations and experimental evidence.
 
-#### Proposed Canary Stages
+#### Canary Stages
 
 | Stage | v1 Target Ratio | v2 Target Ratio |
 |---|---:|---:|
-| Baseline | 100% | 0% |
+| v1 Baseline | 100% | 0% |
+| v2 Baseline | 0% | 100% |
 | Stage 1 | 90% | 10% |
 | Stage 2 | 75% | 25% |
 | Stage 3 | 50% | 50% |
-| Promotion | 0% | 100% |
+| ~~Full Promotion~~ Controlled Evaluation | 0% | 100% |
+| Automatic Rollback Experiment | 50% | 50% |
 | Rollback | 100% | 0% |
 
-**Note:** Replica ratios provide approximate traffic distribution. Actual request distribution must be measured.
+**Note:** Envoy routing weights represent target traffic
+ratios. Actual request distribution is measured during
+each experiment.
+
+Full promotion was not approved because Checkout v2
+violated the predefined availability criterion.
 
 #### Acceptance Criteria
 
-- Both versions receive traffic through the shared Service.
-- Traffic distribution can be adjusted.
-- At least three canary stages are configured.
-- Promotion and rollback procedures work.
-- Actual request distribution is recorded.
+- [x] Both versions receive traffic through the Envoy facade.
+- [x] Traffic weights can be adjusted.
+- [x] At least three canary stages are configured and tested.
+- [x] Actual request distribution is recorded.
+- [x] Manual rollback is verified.
+- [x] Automatic rollback is verified through fault injection.
+
+**Deliverable:** Envoy-based Canary Routing, Canary
+Controller, Fault Injection, and Automatic Rollback Monitor.
+
+**Completion Date:** November 30, 2026.
 
 ### Task 7 — Monitoring and Evaluation Setup
 
-- [ ] Configure the Google Cloud Monitoring Dashboard.
-- [ ] Configure request count and availability measurement.
-- [ ] Configure p95 latency measurement.
-- [x] Implement Python correctness validation scripts.
+- [x] Configure the Google Cloud Monitoring Dashboard.
+- [x] Configure request count and availability measurement.
+- [x] Configure p95 latency measurement.
+- [x] Implement Python correctness validation.
 - [x] Verify relevant data consistency checks.
-- [ ] Configure Gemini API usage tracking.
-- [ ] Prepare the Canary Criteria Table.
-- [ ] Define numerical thresholds before experimentation.
-- [ ] Verify the Metrics Exporter aggregation and flush mechanism.
-- [ ] Verify actual custom metric time-series ingestion.
-- [ ] Implement version-aware request count, error, timeout, and latency instrumentation for Checkout v1 and v2.
+- [x] Configure Gemini API calls and token usage tracking.
+- [x] Prepare the Canary Criteria Table.
+- [x] Define numerical thresholds before formal experimentation.
+- [x] Verify custom metric time-series ingestion.
+- [x] Implement Checkout v2 structured request logging.
+- [x] Implement Checkout v2 logs-based metrics.
+- [x] Implement Envoy access logging.
+- [x] Implement overall checkout request and error metrics.
+- [x] Configure and verify nine monitoring charts.
+- [x] Verify the Overall Checkout Error Rate chart through fault injection.
 
 ---
 
@@ -269,28 +312,45 @@ The development is organized into eight tasks, with each task divided into imple
 
 #### 7.1 Canary Criteria
 
-| Metric | Preliminary Threshold |
-|---|---|
-| Availability | Error Rate ≤ 5% |
-| Latency | v2 p95 ≤ 2 × v1 p95 |
-| Correctness | ≥ 95% |
-| Cost | Within predefined budget |
+| Metric | Measurement | Final Threshold | Action |
+|---|---|---|---|
+| Availability | Checkout error rate | ~~≤ 5%~~ ≤ 1% | Rollback |
+| Latency | p95 response latency | ~~≤ 2 × v1 p95~~ ≤ 30 s | Rollback |
+| Correctness | Passed correctness evaluations | ~~≥ 95%~~ 100% | Rollback |
+| Data Consistency | Passed consistency evaluations | 100% | Rollback |
+| DU-pair Coverage | Covered predefined DU-pairs | 100% | Rollback |
+| Cost | Estimated cost per request | ≤ $0.05 | Rollback |
 
-**Note:** These thresholds are preliminary and must be confirmed before the Canary experiments.
+**Note:** Automatic rollback is implemented for the
+cumulative checkout error rate observed during a monitoring
+session. Other criteria are evaluated manually using
+experimental results.
+
 
 #### 7.2 Experimental Steps
 
-- [ ] Establish the Checkout v1 baseline.
-- [ ] Run Canary Stage 1 under a fixed workload.
-- [ ] Collect and evaluate metrics.
-- [ ] Run Canary Stage 2 under a comparable workload.
-- [ ] Collect and evaluate metrics.
-- [ ] Run Canary Stage 3 under a comparable workload.
-- [ ] Collect and evaluate metrics.
-- [ ] Demonstrate a successful Promotion.
-- [ ] Demonstrate a Rollback after a criterion violation.
-- [ ] Record actual traffic distribution.
-- [ ] Save Monitoring Dashboard screenshots.
+- [x] EXP-01 — Checkout v1 Baseline.
+- [x] EXP-02 — Checkout v2 Baseline.
+- [x] EXP-03 — Envoy 10% Canary.
+- [x] EXP-04 — Envoy 25% Canary.
+- [x] EXP-05 — Envoy 50% Canary.
+- [x] EXP-06 — Controlled 100% v2 Evaluation.
+- [x] EXP-07 — Fault Injection and Automatic Rollback.
+- [x] Record actual traffic distribution.
+- [x] Collect availability and latency results.
+- [x] Collect correctness, data consistency, and DU-pair coverage results.
+- [x] Record Gemini API calls and token usage.
+- [x] Verify manual and automatic rollback.
+- [x] Save experimental logs and monitoring screenshots.
+- [x] Complete the final Dashboard Smoke Test.
+
+**Workload Configuration:** 10 simulated users,
+1 user/s spawn rate, and 5 minutes per formal
+performance experiment.
+
+**Experimental Note:** Each formal performance configuration
+was evaluated once. The automatic rollback experiment was
+event-driven rather than a fixed-duration performance test.
 
 
 #### 7.3 Correctness and Data Consistency
@@ -303,36 +363,41 @@ The development is organized into eight tasks, with each task divided into imple
 
 #### 7.4 Cost Evaluation
 
-- [ ] Record GCP infrastructure costs.
-- [ ] Record Gemini API calls and token usage.
-- [ ] Estimate Checkout v1 cost per request.
-- [ ] Estimate Checkout v2 cost per request.
-- [ ] Compare total costs.
-- [ ] Document cost measurement methods and limitations.
+- [x] Record GCP infrastructure costs.
+- [x] Record Gemini API calls and token usage.
+- [x] Implement the Python Cost Analysis script.
+- [x] Estimate Checkout v1 cost per request.
+- [x] Estimate Checkout v2 cost per request.
+- [x] Compare estimated total costs.
+- [x] Save cost analysis results.
+
+| Cost Metric (CAD) | Checkout v1 | Checkout v2 |
+|---|---:|---:|
+| Estimated Total Cost | 0.012847 | 0.296575 |
+| Estimated Cost per Request | 0.000494 | 0.019772 |
+
+**Note:** Costs are estimated using shared infrastructure
+cost allocation, model token usage, assumed model pricing,
+and an assumed exchange rate. They do not represent exact
+per-request billing records.
 
 #### 7.5 Final Technical Verification
 
-- [ ] Verify all mandatory implementation requirements.
-- [ ] Verify Docker and GitHub Actions CI.
-- [ ] Verify MongoDB state management.
-- [ ] Verify gRPC API compatibility.
-- [ ] Verify the Monitoring Dashboard.
-- [ ] Verify Canary Promotion and Rollback.
-- [ ] Organize experimental results and screenshots.
-- [ ] Update the GitHub repository.
-- [ ] Remove unused cloud resources.
+- [x] Verify Docker and GitHub Actions CI.
+- [x] Verify MongoDB state management.
+- [x] Verify gRPC API compatibility.
+- [x] Verify the Monitoring Dashboard.
+- [x] Verify Canary Traffic Splitting.
+- [x] Verify Manual and Automatic Rollback.
+- [x] Save experimental results and screenshots.
+- [x] Update the GitHub repository.
+- [x] Scale GKE application deployments to zero.
+- [x] Verify that no application Pods remain running.
+- [x] Confirm MongoDB Atlas Free Tier configuration.
+- [ ] Confirm Vertex AI API is disabled.
+- [ ] Complete final mandatory requirement and submission review.
 
----
-
-## 6. Examination Preparation
-
-**Objective:** Reserve time for examination preparation.
-
-- [ ] Prepare for the course examination if scheduled.
-- [ ] Review existing project documentation if necessary.
-- [ ] Address only critical project issues.
-
-No major new implementation tasks are planned for Week 10.
+**Technical Completion Date:** November 30, 2026.
 
 ---
 
@@ -382,6 +447,12 @@ No major new implementation tasks are planned for Week 10.
 - [ ] Prepare the complete Source Code ZIP/TAR.
 - [ ] Verify the final GitHub repository.
 - [ ] Verify all required submission links and filenames.
+
+**Start Date:** November 30, 2026.
+
+**Target Completion Date:** December 2, 2026.
+
+**Final Presentation and Submission:** December 3, 2026.
 
 ---
 
