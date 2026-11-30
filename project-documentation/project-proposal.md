@@ -76,14 +76,20 @@ Proposed Multi-Environment Deployment Architecture:
 | Component | Responsibility |
 |---|---|
 | Frontend / Client | Sends checkout requests through the existing gRPC interface |
-| Kubernetes Service | Routes requests to Checkout v1 or Checkout v2 |
 | Checkout Service v1 | Executes the original deterministic checkout workflow |
 | Checkout Agent v2 | Uses Gemini and Python tools to orchestrate checkout operations |
 | Backend Microservices | Provide Cart, Product Catalog, Currency, Shipping, Payment, and Email functionality |
 | Redis | Stores existing Cart Service data |
 | MongoDB | Stores Checkout Agent v2 execution state |
-| Google Cloud Monitoring | Collects operational metrics |
-| Cloud Billing | Tracks cloud infrastructure costs |
+| ~~Kubernetes Service~~ | ~~Routes requests to Checkout v1 or Checkout v2~~ |
+| Kubernetes Service | Provides a stable service endpoint for the frontend and backend services |
+| Envoy Proxy | Implements weighted gRPC request routing between Checkout v1 and Checkout v2 |
+| Canary Controller | Configures traffic weights, fault injection, promotion, and rollback |
+| Rollback Monitor | Monitors checkout error rates and automatically triggers rollback when the threshold is violated |
+| ~~Google Cloud Monitoring~~ | ~~Collects operational metrics~~ |
+| Google Cloud Monitoring | Collects custom metrics and logs-based metrics and visualizes evaluation results |
+| ~~Cloud Billing~~ | ~~Tracks cloud infrastructure costs~~ |
+| Cloud Billing and Cost Analysis | Tracks cloud expenditure and estimates total cost and cost per request for v1 and v2 |
 
 ---
 
@@ -203,30 +209,86 @@ Python validation logic will enforce required execution constraints and prevent 
 
 ### 4.5 Task 5 — Canary Traffic Splitting
 
-**Selected Technologies:** Kubernetes Deployments, Services, Replica-based Routing.
+**Selected Technologies:**
 
-**Implementation:** Use a shared Kubernetes Service to distribute checkout requests between v1 and v2. Adjust replica ratios to approximate the required canary stages, and record actual traffic distribution.
+- Kubernetes Deployments and Services
+- ~~Replica-based Routing~~
+- Envoy Proxy
+- Weighted gRPC Routing
+- Bash
+- Python
 
-Replica ratios represent the target traffic distribution. Actual request distribution will be measured during testing because Kubernetes Service routing does not guarantee exact per-request percentages.
+**Original Implementation:**
+
+~~Use a shared Kubernetes Service to distribute checkout
+requests between v1 and v2. Adjust replica ratios to
+approximate the required canary stages, and record actual
+traffic distribution.~~
+
+~~Replica ratios represent the target traffic distribution.
+Actual request distribution will be measured during testing
+because Kubernetes Service routing does not guarantee exact
+per-request percentages.~~
+
+**Updated Implementation:**
+
+Deploy Envoy as a facade between the Online Boutique
+Frontend and the two Checkout Service versions.
+
+Envoy implements weighted gRPC request routing through
+two dedicated Kubernetes Services for Checkout v1 and v2.
+
+A Bash-based Canary Controller manages traffic weights,
+fault injection, promotion, and rollback.
+
+A Python-based Rollback Monitor observes Envoy access logs
+and automatically triggers rollback when the observed
+checkout error rate exceeds the predefined threshold.
+
+**Reason for Design Change:**
+
+Replica-based routing did not provide reliable per-request
+traffic distribution because persistent gRPC connections
+could remain associated with the same backend Pod.
+
+Envoy was therefore introduced to support request-level
+weighted routing without modifying the original Frontend
+or Checkout Service API.
 
 **Subtasks:**
 
-- [x] Verify manual routing between Checkout v1 and Checkout v2 using the Kubernetes Service Selector.
-- [ ] Configure shared Service routing to both versions.
-- [ ] Configure compatible Pod Labels and Service Selectors.
-- [ ] Implement replica-based traffic distribution.
-- [ ] Configure Canary Stage 1 — 10% v2.
-- [ ] Configure Canary Stage 2 — 25% v2.
-- [ ] Configure Canary Stage 3 — 50% v2.
-- [ ] Configure Full Promotion — 100% v2.
-- [ ] Implement Rollback — 100% v1.
-- [ ] Apply comparable workloads at each canary stage.
-- [ ] Measure and record actual v1/v2 request distribution.
-- [ ] Demonstrate at least one Promotion and one Rollback.
+- [x] Verify manual routing between Checkout v1 and Checkout v2.
+- [x] ~~Implement replica-based traffic distribution.~~
+      Implemented and tested, but replaced due to routing limitations.
+- [x] Configure dedicated Kubernetes Services for v1 and v2.
+- [x] Deploy Envoy as the canary routing facade.
+- [x] Implement weighted gRPC request routing.
+- [x] Configure Canary Stage 1 — 10% v2.
+- [x] Configure Canary Stage 2 — 25% v2.
+- [x] Configure Canary Stage 3 — 50% v2.
+- [x] ~~Configure Full Promotion — 100% v2.~~
+      Evaluate 100% v2 traffic under controlled experimental conditions.
+- [x] Implement Manual Rollback — 100% v1.
+- [x] Implement Envoy-based Fault Injection.
+- [x] Implement Automatic Rollback Monitor.
+- [x] Apply comparable workloads at each canary stage.
+- [x] Measure and record actual v1/v2 request distribution.
+- [x] Verify automatic rollback through fault injection.
 
 ### 4.6 Task 6 — Monitoring, Evaluation, Cost and Security
 
-**Selected Technologies:** Google Cloud Monitoring, Cloud Billing, Python, Gemini Usage Metrics.
+**Selected Technologies:**
+
+- Google Cloud Monitoring
+- Google Cloud Logging
+- Google Cloud Billing
+- Custom Metrics
+- Logs-based Metrics
+- PromQL
+- Envoy Access Logging
+- Python
+- Gemini Usage Metrics
+- Locust
 
 **Implementation:** Collect operational and application-level metrics to compare Checkout v1 and v2 under comparable workloads. Use predefined thresholds to evaluate canary promotion and rollback decisions.
 
@@ -271,38 +333,46 @@ Cloud Billing + Vertex AI Usage
 
 **Evaluation Metrics and Criteria**
 
-| Metric | Measurement | Evaluation Criteria |
-|---|---|---|
-| Availability | Request error rate, including non-OK gRPC responses and timeouts. | Error rate ≤ 5% |
-| Latency | 95th percentile (p95) response time of v2 compared with v1. | v2 p95 ≤ 2 × v1 p95 |
-| Correctness & Data Consistency | Percentage of responses satisfying expected checkout results and business invariants. | Correctness ≥ 95% |
-| Cost | Cost per request, including Gemini token usage, compared with v1 and the budget. | Within the predefined cost budget |
+| Metric | Measurement | Evaluation Criteria | Action |
+|---|---|---|---|
+| Availability | Checkout request error rate | ~~Error rate ≤ 5%~~ Error rate ≤ 1% | Rollback |
+| Latency | p95 response latency | ~~v2 p95 ≤ 2 × v1 p95~~ v2 p95 ≤ 30 s | Rollback |
+| Correctness | Percentage of evaluated executions satisfying correctness criteria | ~~Correctness ≥ 95%~~ Correctness = 100% | Rollback |
+| Data Consistency | Percentage of evaluated executions satisfying data consistency criteria | Data Consistency = 100% | Rollback |
+| DU-pair Coverage | Percentage of predefined DU-pairs covered | Coverage = 100% | Rollback |
+| Cost | Estimated cost per request, including model usage | Cost per request ≤ $0.05 | Rollback |
 
 **Canary Decision Rule:** Promote v2 when all predefined criteria are satisfied. Otherwise, roll back traffic to v1.
 
-**Note:** The thresholds are preliminary and will be finalized after pilot testing.
+**Automatic Rollback:**
+
+The implemented Rollback Monitor automatically triggers
+rollback when the cumulative checkout error rate observed
+during the monitoring session exceeds 1%.
+
+The remaining evaluation criteria are assessed through
+experimental results and manual evaluation.
+
+**Note:** The updated thresholds were used for the final canary experiments.
 
 **Subtasks:**
 
-- [x] Configure the initial GCP Billing Budget and Alert Thresholds.
-- [ ] Configure a Google Cloud Monitoring Dashboard.
-- [ ] Collect request counts, gRPC errors, and timeouts.
-- [ ] Measure p95 Response Latency for v1 and v2.
-- [x] Implement response correctness and data consistency validation.
-- [x] Implement MongoDB execution retrieval for correctness and data consistency evaluation.
-- [x] Integrate checkout execution with the evaluation workflow.
-- [x] Verify the evaluation integration using Unit / Mock Tests (53 passed).
-- [x] Implement and register Checkout Agent v2 custom metric descriptors in Google Cloud Monitoring.
-- [ ] Track Gemini API Calls and Token Usage.
-- [ ] Record relevant GCP infrastructure costs.
-- [ ] Estimate Cost per Request and Total Cost for both versions.
-- [ ] Define Canary Criteria for Availability, Latency, Correctness, and Cost.
-- [ ] Run the required Canary Experiments.
-- [ ] Compare v1/v2 results and document Promotion/Rollback decisions.
-- [ ] Record monitoring results and dashboard screenshots.
-- [ ] Verify that sensitive credentials are not exposed in source code or GitHub.
-- [ ] Implement version-aware request metrics instrumentation for Checkout v1 and v2.
-- [ ] Generate and validate request count, gRPC error, timeout, and response latency metrics locally.
+- [x] Configure Google Cloud Monitoring Dashboard.
+- [x] Implement custom metrics for Correctness,
+      Data Consistency, and DU-pair Coverage.
+- [x] Implement logs-based metrics for Checkout v2.
+- [x] Implement Envoy access logging.
+- [x] Implement overall checkout request and error metrics.
+- [x] Configure and verify nine monitoring charts.
+- [x] Collect request counts and error rates.
+- [x] Measure p95 response latency.
+- [x] Track Gemini API Calls and Token Usage.
+- [x] Record GCP infrastructure costs.
+- [x] Implement Python-based Cost Analysis.
+- [x] Estimate Total Cost and Cost per Request for v1 and v2.
+- [x] Run baseline and canary experiments.
+- [x] Verify automatic rollback through fault injection.
+- [x] Record monitoring results and dashboard screenshots.
 
 ### 4.7 Task 7 — Extra Feature: GitHub Actions CI
 
@@ -344,14 +414,25 @@ The same workload configuration will be applied at each stage to ensure comparab
 
 | Stage | Checkout v1 | Checkout v2 |
 |---|---:|---:|
+| v1 Baseline | 100% | 0% |
+| v2 Baseline | 0% | 100% |
 | Stage 1 | 90% | 10% |
 | Stage 2 | 75% | 25% |
 | Stage 3 | 50% | 50% |
-| Stage 4 — Full Promotion | 0% | 100% |
+| ~~Stage 4 — Full Promotion~~ Stage 4 — Controlled Evaluation | 0% | 100% |
+| Automatic Rollback Experiment | 50% | 50% |
+| Rollback | 100% | 0% |
 
-The actual traffic distribution will be recorded and verified during each stage.
+**Final Workload Configuration:**
 
-A small pilot test will be conducted to determine an appropriate workload intensity and estimate Gemini API usage costs before the full experiment.
+| Parameter | Value |
+|---|---|
+| Load Generator | Locust |
+| Simulated Users | 10 |
+| Spawn Rate | 1 user/s |
+| Performance Experiment Duration | 5 minutes |
+| Traffic Routing | Envoy Weighted Routing |
+
 
 ### 5.3 Experimental Workflow
 
