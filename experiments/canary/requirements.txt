@@ -1,0 +1,2 @@
+# Dependencies for experimental result visualization.
+matplotlib==3.11.2
