@@ -1,0 +1,116 @@
+
+===== EXP-02-v2-baseline =====
+{
+    "total_requests": 18,
+    "successful_requests": 16,
+    "failed_requests": 2,
+    "api_calls": 82,
+    "input_tokens": 86452,
+    "output_tokens": 15003,
+    "thinking_tokens": 21750,
+    "cached_tokens": 0,
+    "total_tokens": 123205,
+    "models": [
+        "gemini-3.8-flash"
+    ],
+    "input_cost_usd": 0.064839,
+    "cached_cost_usd": 0.0,
+    "output_cost_usd": 0.056261,
+    "thinking_cost_usd": 0.081562,
+    "total_model_cost_usd": 0.202663,
+    "model_cost_per_request_usd": 0.011259
+}
+
+===== EXP-03-envoy-10-percent-canary =====
+{
+    "total_requests": 4,
+    "successful_requests": 3,
+    "failed_requests": 1,
+    "api_calls": 19,
+    "input_tokens": 20243,
+    "output_tokens": 3101,
+    "thinking_tokens": 4342,
+    "cached_tokens": 0,
+    "total_tokens": 27686,
+    "models": [
+        "gemini-3.8-flash"
+    ],
+    "input_cost_usd": 0.015182,
+    "cached_cost_usd": 0.0,
+    "output_cost_usd": 0.011629,
+    "thinking_cost_usd": 0.016282,
+    "total_model_cost_usd": 0.043093,
+    "model_cost_per_request_usd": 0.010773
+}
+
+===== EXP-04-envoy-25-percent-canary =====
+{
+    "total_requests": 8,
+    "successful_requests": 8,
+    "failed_requests": 0,
+    "api_calls": 40,
+    "input_tokens": 43309,
+    "output_tokens": 6593,
+    "thinking_tokens": 9513,
+    "cached_tokens": 0,
+    "total_tokens": 59415,
+    "models": [
+        "gemini-3.8-flash"
+    ],
+    "input_cost_usd": 0.032482,
+    "cached_cost_usd": 0.0,
+    "output_cost_usd": 0.024724,
+    "thinking_cost_usd": 0.035674,
+    "total_model_cost_usd": 0.092879,
+    "model_cost_per_request_usd": 0.01161
+}
+
+===== EXP-05-envoy-50-percent-canary =====
+{
+    "total_requests": 15,
+    "successful_requests": 14,
+    "failed_requests": 1,
+    "api_calls": 70,
+    "input_tokens": 75216,
+    "output_tokens": 11915,
+    "thinking_tokens": 16654,
+    "cached_tokens": 0,
+    "total_tokens": 103785,
+    "models": [
+        "gemini-3.8-flash"
+    ],
+    "input_cost_usd": 0.056412,
+    "cached_cost_usd": 0.0,
+    "output_cost_usd": 0.044681,
+    "thinking_cost_usd": 0.062453,
+    "total_model_cost_usd": 0.163546,
+    "model_cost_per_request_usd": 0.010903
+}
+
+===== EXP-06-envoy-100-percent-canary =====
+{
+    "total_requests": 27,
+    "successful_requests": 23,
+    "failed_requests": 4,
+    "api_calls": 126,
+    "input_tokens": 140398,
+    "output_tokens": 22270,
+    "thinking_tokens": 32369,
+    "cached_tokens": 0,
+    "total_tokens": 195037,
+    "models": [
+        "gemini-3.8-flash"
+    ],
+    "input_cost_usd": 0.105299,
+    "cached_cost_usd": 0.0,
+    "output_cost_usd": 0.083513,
+    "thinking_cost_usd": 0.121384,
+    "total_model_cost_usd": 0.310195,
+    "model_cost_per_request_usd": 0.011489
+}
+
+===== V1 vs. V2 Cost Comparison (CAD) =====
+V1 Total Cost: 0.012847
+V2 Total Cost: 0.296575
+V1 Cost per Request: 0.000494
+V2 Cost per Request: 0.019772
