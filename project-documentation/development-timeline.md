@@ -7,7 +7,8 @@
 **Project Proposal:** [Project Proposal](project-proposal.md)  
 **Technical Completion Target:** ~~November 21, 2026~~
 **Actual Technical Completion:** November 30, 2026
-**Final Presentation:** December 3, 2026
+**Final Presentation:** December 3, 2026  
+**Final Documentation and Repository Cleanup:** December 8, 2026 (in progress)
 
 ---
 
@@ -29,8 +30,11 @@ The development is organized into eight tasks, with each task divided into imple
 | Mid–Late November 2026 | Task 5 | Docker containerization, Artifact Registry, and GKE deployment verification |
 | November 29–30, 2026 | Task 6 | Envoy-based canary routing, fault injection, and automatic rollback |
 | November 29–30, 2026 | Task 7 | Monitoring dashboard, baseline and canary experiments, cost comparison, and technical verification |
-| November 30–December 2, 2026 | Task 8 | Final report, presentation slides, demo preparation, and submission package |
-| December 3, 2026 | Task 8 | Final presentation, live demonstration, and submission |
+| November 30–December 2, 2026 (planned) | Task 8 | Final report, presentation slides, demo preparation, and submission package |
+| November 30–December 7, 2026 | Task 8 | Final report, presentation slides, demo preparation, and submission package |
+| December 3, 2026 | Task 8 | Final presentation and live demonstration |
+| December 7, 2026 | Task 8 | Final report and slides submission |
+| December 8, 2026 | Task 8 | Final documentation and repository cleanup |
 
 ---
 
@@ -394,14 +398,14 @@ per-request billing records.
 - [x] Scale GKE application deployments to zero.
 - [x] Verify that no application Pods remain running.
 - [x] Confirm MongoDB Atlas Free Tier configuration.
-- [ ] Confirm Vertex AI API is disabled.
-- [ ] Complete final mandatory requirement and submission review.
+- [x] Confirm Vertex AI API is disabled.
+- [x] Complete final mandatory requirement and submission review.
 
 **Technical Completion Date:** November 30, 2026.
 
 ---
 
-## 7. Final Documentation and Presentation
+## 6. Final Documentation and Presentation
 
 ### Task 8 — Final Deliverables
 
@@ -409,58 +413,62 @@ per-request billing records.
 
 #### Step 8.1 — Final IEEE Report
 
-- [ ] Write the Abstract.
-- [ ] Write the Introduction and Project Objectives.
-- [ ] Describe the System Architecture.
-- [ ] Document the Data Model and MongoDB integration.
-- [ ] Explain the Checkout Agentification implementation.
-- [ ] Explain the Canary migration strategy.
-- [ ] Present the four evaluation metrics.
-- [ ] Present v1/v2 performance and cost comparisons.
-- [ ] Discuss strengths, limitations and lessons learned.
-- [ ] Document individual contribution.
-- [ ] Include references and project URLs.
-- [ ] Verify IEEE formatting and the 5–8 page limit.
+- [x] Write the Abstract.
+- [x] Write the Introduction and Project Objectives.
+- [x] Describe the System Architecture.
+- [x] Document the Data Model and MongoDB integration.
+- [x] Explain the Checkout Agentification implementation.
+- [x] Explain the Canary migration strategy.
+- [x] Present the four evaluation metrics.
+- [x] Present v1/v2 performance and cost comparisons.
+- [x] Discuss strengths, limitations and lessons learned.
+- [x] Document individual contribution.
+- [x] Include references and project URLs.
+- [x] Verify IEEE formatting and the 5–8 page limit.
 
 #### Step 8.2 — Final Presentation
 
-- [ ] Prepare the 15-minute presentation.
-- [ ] Present the architecture and technical implementation.
-- [ ] Present Checkout v1/v2 comparison results.
-- [ ] Present the Monitoring Dashboard.
-- [ ] Explain Canary Promotion and Rollback.
-- [ ] Discuss project limitations and lessons learned.
-- [ ] Rehearse the presentation.
+- [x] Prepare the 15-minute presentation.
+- [x] Present the architecture and technical implementation.
+- [x] Present Checkout v1/v2 comparison results.
+- [x] Present the Monitoring Dashboard.
+- [x] Explain Canary Promotion and Rollback.
+- [x] Discuss project limitations and lessons learned.
+- [x] Rehearse the presentation.
 
 #### Step 8.3 — Final Demo
 
-- [ ] Prepare the live demonstration procedure.
-- [ ] Verify a Canary Traffic Step.
-- [ ] Verify Rollback.
-- [ ] Record a backup demonstration video.
-- [ ] Prepare backup screenshots and experimental results.
+- [x] Prepare the live demonstration procedure.
+- [x] Verify a Canary Traffic Step.
+- [x] Verify Rollback.
+- [x] Record a backup demonstration video.
+- [x] Prepare backup screenshots and experimental results.
 
 #### Step 8.4 — Submission Package
 
-- [ ] Prepare the final IEEE Report PDF.
-- [ ] Prepare the final Presentation PPT/PDF.
-- [ ] Prepare the complete Source Code ZIP/TAR.
-- [ ] Verify the final GitHub repository.
-- [ ] Verify all required submission links and filenames.
+- [x] Prepare the final IEEE Report PDF.
+- [x] Prepare the final Presentation PPT/PDF.
+- [x] Prepare the complete Source Code ZIP/TAR.
+- [x] Verify the final GitHub repository.
+- [x] Verify all required submission links and filenames.
 
 **Start Date:** November 30, 2026.
 
-**Target Completion Date:** December 2, 2026.
+**Original Target Completion Date:** December 2, 2026.
 
-**Final Presentation and Submission:** December 3, 2026.
+**Actual Presentation Date:** December 3, 2026.
+
+**Final Report and Slides Submission Date:** December 7, 2026.
+
+**Final Documentation and Repository Cleanup Date:** December 8, 2026.
 
 ---
 
-## 8. Final Presentation and Submission
+## 7. Final Presentation and Submission
 
 ### D4.1 — Final Presentation
 
 **Thursday During Class**
 
-- [ ] Deliver the 15-minute presentation.
-- [ ] Demonstrate Checkout
+- [x] Deliver the 15-minute presentation.
+- [x] Demonstrate Checkout
